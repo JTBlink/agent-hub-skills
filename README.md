@@ -26,6 +26,11 @@ agent-hub-cli automations import --path ./automations/system/disk-cleanup
 
 ## 更新
 
-Skill 文档及其资源一并维护。修改任务内容时更新该任务 `config/task.json` 中的 `version`。应用随版本保留默认内容快照。发布内容后，应用维护者可选择将快照更新到这个仓库的指定提交。任务运行记录、本机状态和组织私有实现由安装环境维护。
+| 仓库 | 维护范围 |
+| --- | --- |
+| [JTBlink/agent-hub-skills](https://github.com/JTBlink/agent-hub-skills) | Skills、任务模板、Codex 和 Claude Code 插件清单 |
+| [JTBlink/agent-hub](https://github.com/JTBlink/agent-hub) | 桌面应用、CLI、SDK、任务运行器和内置默认内容 |
+
+Skill 文档及其资源一并维护。修改任务内容时更新该任务 `config/task.json` 中的 `version`。新内容可以独立分发，需要随应用或 SDK 发布时，按 [AgentHub 产品开发指南](https://github.com/JTBlink/agent-hub/blob/main/docs/product-development.md) 更新默认内容快照。
 
 使用 [MIT 许可证](LICENSE)。

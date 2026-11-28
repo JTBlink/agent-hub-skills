@@ -1,0 +1,20 @@
+{
+  "name": "agent-hub-skills",
+  "interface": {
+    "displayName": "AgentHub Skills"
+  },
+  "plugins": [
+    {
+      "name": "agent-hub-skills",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

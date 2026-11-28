@@ -1,4 +1,4 @@
-# AgentHub Content
+# AgentHub Skills 与自动化任务
 
 AgentHub 的公开 Skills 与自动化任务模板。内容在这里维护和发布，桌面应用、CLI 以及任务运行器由 [AgentHub](https://github.com/JTBlink/agent-hub) 提供。
 
@@ -7,12 +7,20 @@ AgentHub 的公开 Skills 与自动化任务模板。内容在这里维护和发
 
 ## 安装
 
-在 AgentHub 的「发现 → 自动化任务 → Git 安装」填入 `https://github.com/JTBlink/agent-hub-content`，先预览，再选择任务安装。
+Codex 可使用 `codex plugin marketplace add JTBlink/agent-hub-skills`，再运行 `codex plugin add agent-hub-skills@agent-hub-skills`。Claude Code 可使用以下指令：
+
+```text
+/plugin install agent-hub-skills --marketplace JTBlink/agent-hub-skills
+```
+
+也可以用 `npx skills add JTBlink/agent-hub-skills --list` 查看 Skills。详见 [Skills 安装说明](skills/)。
+
+在 AgentHub 的「发现 → 自动化任务 → Git 安装」填入 `https://github.com/JTBlink/agent-hub-skills`，先预览，再选择任务安装。
 
 可按 URL 安装单个 Skill，也可按目录导入单个任务：
 
 ```sh
-agent-hub-cli skills install https://github.com/JTBlink/agent-hub-content/tree/main/skills/productivity/agent-hub-cli
+agent-hub-cli skills install https://github.com/JTBlink/agent-hub-skills/tree/main/skills/productivity/agent-hub-cli
 agent-hub-cli automations import --path ./automations/system/disk-cleanup
 ```
 

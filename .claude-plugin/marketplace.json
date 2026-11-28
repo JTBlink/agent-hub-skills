@@ -1,0 +1,15 @@
+{
+  "name": "agent-hub-skills",
+  "owner": {
+    "name": "JTStudio",
+    "url": "https://jtblink.github.io/agent-hub/"
+  },
+  "description": "AgentHub public skills and productivity tools.",
+  "plugins": [
+    {
+      "name": "agent-hub-skills",
+      "source": "./",
+      "description": "AgentHub public skills and productivity tools."
+    }
+  ]
+}

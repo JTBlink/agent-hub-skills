@@ -1,8 +1,8 @@
 {
   "runner": {
-    "kind": "hermes",
+    "kind": "default",
     "session": "default",
-    "title": "Daily project summary"
+    "title": "Weekday repository audit"
   },
   "launch": {
     "arguments": []

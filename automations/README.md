@@ -10,14 +10,17 @@ agent-hub-cli automations import --path ./automations/system/disk-cleanup
 
 导入后默认暂停，配置本机项目并确认任务内容后再运行或启用日程。这里的可移植 Shell 入口使用 `sh`，适用于 macOS / Linux；网络重置仅适用于 macOS。应用内推荐任务仍根据当前平台生成对应的 Shell 入口。
 
-| 目录                                                               | 内容                                      |
-| ------------------------------------------------------------------ | ----------------------------------------- |
-| `engineering/agent-maintenance/`                                   | 项目巡检                                  |
-| `engineering/agent-mr-processing/`                                 | PR / MR 代码审查                          |
-| `engineering/agent-issue-processing/`                              | Issue 处理                                |
-| `system/disk-cleanup/`                                             | 清理过期磁盘缓存                          |
-| `system/network-reset/`                                            | macOS 定时重置网络                        |
-| `engineering/agent-code-review/`、其他 `system/` 与 `hermes/` 任务 | 可独立安装的其他任务，保留旧 CLI 标识兼容 |
+任务按用途组织。`engineering/` 存放项目与代码协作任务，`system/` 存放主机与工作环境任务。需要 Agent 的模板使用 AgentHub 配置的默认 Agent。
+
+| 目录                                             | 内容                 |
+| ------------------------------------------------ | -------------------- |
+| [项目巡检](engineering/agent-maintenance/)       | 检查项目及工程状态   |
+| [PR / MR 代码审查](engineering/agent-mr-processing/) | 审查开放的变更   |
+| [Issue 处理](engineering/agent-issue-processing/) | 处理项目工作项      |
+| [仓库健康审计](engineering/repository-audit/)    | 检查依赖与验证状态   |
+| [每日项目摘要](engineering/daily-summary/)      | 汇总进展与下一步建议 |
+| [清理磁盘缓存](system/disk-cleanup/)             | 清理过期磁盘缓存     |
+| [定时重置网络](system/network-reset/)            | macOS 网络维护      |
 
 `config/task.json` 顶层 `version` 声明任务的 SemVer 发布版本（以各任务清单为准），独立于清单格式 `schema_version` 和本机编辑修订号 `revision`。发布任务内容更新时维护此版本，备份原样保留。
 

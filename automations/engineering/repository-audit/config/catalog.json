@@ -6,9 +6,9 @@
     "zh-TW": "工作日儲存庫稽核"
   },
   "description": {
-    "en": "Ask Hermes to inspect repository health and suggest follow-up work.",
-    "zh": "让 Hermes 检查仓库状态，汇总问题与后续建议。",
-    "zh-TW": "讓 Hermes 檢查儲存庫狀態，彙整問題與後續建議。"
+    "en": "Inspect repository health and suggest follow-up work.",
+    "zh": "检查仓库健康状况，汇总问题与后续建议。",
+    "zh-TW": "檢查儲存庫健康狀況，彙整問題與後續建議。"
   },
   "prompt": {
     "en": "Inspect this repository: dependencies, failing tests, lint/type errors and risky open changes. Summarize evidence and recommend next actions. Report findings without changing files.",

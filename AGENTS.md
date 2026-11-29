@@ -1,28 +1,28 @@
-# Repository Guidelines
+# 仓库贡献指南
 
-## Project Structure
+## 项目结构
 
-This repository distributes AgentHub Skills, plugin manifests, and automation templates. The desktop app, CLI, and task runtime are maintained in the separate `JTBlink/agent-hub` repository.
+本仓库用于分发 AgentHub 技能、插件清单和自动化任务模板。桌面应用、CLI 和任务运行时在独立的 `JTBlink/agent-hub` 仓库维护。
 
-- `skills/<category>/<skill>/` contains each skill's `SKILL.md` and any supporting `references/` or `scripts/`. The task-file checker and its unit tests live under `skills/productivity/agent-hub-cli/scripts/`.
-- `automations/engineering/` holds project workflows, `automations/system/` holds host utilities, and `automations/_shared/` holds shared launch and state adapters.
-- `.agents/plugins/` and `.claude-plugin/` hold the Codex and Claude Code marketplace manifests.
+- `skills/<category>/<skill>/` 存放各技能的 `SKILL.md`，以及配套的 `references/` 或 `scripts/`。任务文件检查器及其单元测试位于 `skills/productivity/agent-hub-cli/scripts/`。
+- `automations/engineering/` 存放工程工作流，`automations/system/` 存放系统工具，`automations/_shared/` 存放共享的启动与状态适配器。
+- `.agents/plugins/` 和 `.claude-plugin/` 分别存放 Codex 和 Claude Code 的插件市场清单。
 
-## Local Development and Testing
+## 本地开发与测试
 
-Run these commands from the Git repository root. This content repository has no build step.
+本仓库无需构建。在 Git 仓库根目录运行以下命令。
 
-- `agent-hub-cli automations audit --path ./automations` checks task discovery and shared runtime usage without executing tasks.
-- `python3 -m unittest discover -s skills/productivity/agent-hub-cli/scripts -p 'test_*.py'` runs the task-file checker's standard-library tests. Use `test_*.py` modules and `test_*` methods for new cases.
-- `sh -n automations/system/git-status/scripts/run.sh` checks entry-point syntax. Substitute the script you changed.
-- `agent-hub-cli automations import --path ./automations/system/git-status` imports a sample task locally. Imports start paused. Review the project binding, parameters, and schedule before running a task.
+- `agent-hub-cli automations audit --path ./automations` 检查能否发现任务以及任务对共享运行时的使用情况，检查过程不会执行任务。
+- `python3 -m unittest discover -s skills/productivity/agent-hub-cli/scripts -p 'test_*.py'` 使用 Python 标准库的 `unittest` 运行任务文件检查器的单元测试。新增用例时，测试模块命名为 `test_*.py`，测试方法以 `test_` 开头。
+- `sh -n automations/system/git-status/scripts/run.sh` 检查入口脚本的语法。验证其他脚本时，将示例路径替换为实际修改的脚本路径。
+- `agent-hub-cli automations import --path ./automations/system/git-status` 将示例任务导入本地。导入后任务默认暂停，运行前先核对项目绑定、参数和调度设置。
 
-## Coding and Packaging
+## 编码与打包规范
 
-Use lowercase, hyphenated package names, four-space Python indentation, two-space JSON indentation, and portable `sh` for cross-platform task entry points. Quote paths and forward arguments with `"$@"`.
+包名使用小写字母，单词之间用连字符连接。Python 使用四空格缩进，JSON 使用两空格缩进。跨平台任务入口使用可移植的 `sh`，路径加引号，使用 `"$@"` 转发参数。
 
-Document each task in `TASK.md`. List its runtime files by relative path in `config/task.json` and update the task's SemVer `version` when changing published content. Put Agent settings in `config/agent.json` and use the shared executor. Keep credentials, project bindings, and `.local/` state out of distributable packages.
+为每个任务编写 `TASK.md`，并在 `config/task.json` 中使用相对路径列出运行所需文件。修改发布内容时，按语义化版本规范更新任务的 `version`。将 Agent 设置放在 `config/agent.json` 中，并使用共享执行器。发布包中不得包含凭据、项目绑定或 `.local/` 下的状态文件。
 
-## Commits and Pull Requests
+## 提交与拉取请求
 
-Follow the existing Conventional Commit style, for example `refactor(automations): 将每日摘要和仓库审计迁入工程任务`. In a pull request, summarize the affected packages and validation results. Link the related issue when one exists, and call out changes to dependencies, defaults, schedules, or platform support.
+提交信息遵循 Conventional Commits，例如 `refactor(automations): 将每日摘要和仓库审计迁入工程任务`。拉取请求需说明受影响的包和验证结果，有关联 Issue 时附上链接。涉及依赖、默认设置、调度或平台支持的变更时，需明确说明。

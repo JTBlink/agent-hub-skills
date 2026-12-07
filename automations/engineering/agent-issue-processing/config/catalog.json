@@ -10,6 +10,6 @@
     "zh-TW": "領取一個可執行 Issue，完成實作和驗證，提交關聯草稿 MR/PR。",
     "en": "Claim one ready Issue, implement and validate it, then open a linked draft MR/PR."
   },
-  "entrypoint": "scripts/agent.py",
+  "entrypoint": "scripts/dispatch.py",
   "default_enabled": true
 }

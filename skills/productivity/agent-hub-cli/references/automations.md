@@ -332,6 +332,13 @@ Managed Agent execution uses `agents launch execute` with an explicit JSON
 request on stdin: absolute `config_file`, `prompt_file`, `state_directory`,
 `identity_directory`, `workdir`, plus optional `prompt_context`. The task adapter
 supplies its scripts directory as the stable identity, preserving old checkpoints.
+Omit `launch.scheme_id` to follow the selected Agent's current default, or save a
+scheme ID to use that scheme. A deleted fixed scheme fails before the executor
+starts a terminal. A custom Codex executable receives its scheme and task
+arguments. Prompt delivery follows the selected backend. The launcher also
+applies the backend's automatic startup guards when the executable is named
+`codex` or `codex.exe`.
+
 Use `agents launch status --state-directory <path>` for read-only inspection.
 `agents launch runtime state-store` returns the shared Python storage module path.
 Never clear state or repeat an uncertain execution to compensate for an old CLI;

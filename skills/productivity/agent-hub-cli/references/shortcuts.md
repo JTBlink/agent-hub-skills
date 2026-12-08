@@ -1,0 +1,24 @@
+# Quick commands
+
+Use the resolved CLI from the Skill entrypoint. Check `shortcuts --help` before using this feature.
+
+```bash
+"$SM" --json shortcuts list
+"$SM" --json shortcuts show build-check
+"$SM" --json shortcuts add --id build-check --name "Build check" --command "npm run build"
+"$SM" --json shortcuts add --id review --name "Review changes" --agent codex --prompt "Review the current diff and report actionable issues."
+"$SM" --json shortcuts update review --prompt-file ./review-prompt.txt
+"$SM" --json shortcuts move review --before build-check
+"$SM" --json shortcuts delete build-check
+```
+
+Use an ID or an exact unique name. Set `--project <project ID or name>` when creating or editing a project-only shortcut. Use `update --global` to restore global scope. List with `--project` to see that project's shortcuts plus global entries. Keep names short and put the actual task in the command or prompt. Use `--command-file -` or `--prompt-file -` for multiline input from stdin. For Agent shortcuts, `--scheme` pins a launch scheme and `--default-scheme` follows the Agent's default. `--visible false` hides the button without deleting the definition.
+
+```bash
+"$SM" --json shortcuts run review --project "<project>" --worktree "<checkout>"
+"$SM" shortcuts run build-check --here
+```
+
+The default route uses the running desktop's main workspace. It resolves the registered project and checkout from the current directory unless you specify them. It reuses an eligible terminal pane or the matching Agent tab through the same desktop path as a toolbar click. A receipt of `requested` means the desktop accepted the request. Check the tab for execution or errors before retrying an uncertain request.
+
+Use `--here` to run in the calling terminal with the child's exit code. Leave off `--json` in that mode because the child writes to the terminal. A shortcut configured with `--require-core` uses desktop execution. Changes follow the app's existing backup and sync configuration. Verify edits with `show` before triggering them.

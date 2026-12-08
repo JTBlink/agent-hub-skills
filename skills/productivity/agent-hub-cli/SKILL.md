@@ -1,8 +1,8 @@
 ---
 name: agent-hub-cli
 metadata:
-  version: "1.23.3"
-description: Create and manage local scheduled tasks through agent-hub-cli, including scripts, schedules, prompt variants, persistent state, execution limits and run inspection. Also manage the shared agent-skill library, deployments and skill groups, open local files in the desktop, and operate the preview browser or Hosts profiles. Use when creating or maintaining an AgentHub automation or managing managed skills across coding agents.
+  version: "1.23.4"
+description: Create and manage local scheduled tasks through agent-hub-cli, including scripts, schedules, prompt variants, persistent state, execution limits and run inspection. Also manage and run desktop quick commands, the shared agent-skill library, deployments and skill groups, open local files in the desktop, and operate the preview browser or Hosts profiles. Use when creating or maintaining an AgentHub automation or managing managed skills across coding agents.
 ---
 
 ## Before doing anything
@@ -522,6 +522,12 @@ from Git sync/backups. JSON output is bounded to the last 256 KiB.
 
 For the disk-cleanup starter's retention, preview and safety options, read the
 [disk-cleanup compatibility guidance](references/automations.md#disk-cleanup-starter).
+
+## Quick commands
+
+Use `shortcuts` for the same user-defined Shell commands and Agent prompts shown
+in the desktop toolbar. Read [quick commands](references/shortcuts.md) for
+scope, editing, and foreground or desktop execution.
 
 ## Open a local file
 

@@ -169,13 +169,6 @@ def main():
     snapshot = {k: record[k] for k in IDENTITY}
     snapshot.update(head_sha=args.head, base_sha=args.base)
     result = sync(repo, repairs, args.request, snapshot, args.run_id)
-    if result['sync_status'] == 'verified' and result['expected_label'] == 'ai-review::passed':
-        try:
-            delivery = review['project_delivery'](repo, Path(args.state_dir), host.command, after_review=True)
-            if delivery is not None:
-                result['delivery'] = delivery
-        except (RuntimeError, OSError, ValueError, subprocess.TimeoutExpired) as error:
-            result['delivery'] = {'phase': 'retry', 'reason': str(error)}
     print(json.dumps(result, ensure_ascii=False))
     return 0 if result['sync_status'] == 'verified' else 1
 

@@ -202,7 +202,13 @@ def main():
                              'label_policy_path': str(task / 'references/review-labels.md'),
                              'callback_argv': callback, 'label_callback_argv': label_callback},
                             ensure_ascii=False))
-    return runpy.run_path(str(task / 'scripts/agent.py'))['main'](prompt_context=context)
+    launch = runpy.run_path(str(task / 'scripts/agent.py'))['main']
+    exit_code = launch(prompt_context=context)
+    if exit_code == 0 and target_pr is not None:
+        followup = project_delivery(repo, state_dir, host.command, after_review=True)
+        if followup is not None:
+            print(json.dumps(followup, ensure_ascii=False), flush=True)
+    return exit_code
 
 
 if __name__ == '__main__':

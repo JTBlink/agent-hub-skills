@@ -52,3 +52,9 @@ If a report path was supplied, write the following JSON there. Identity values c
 ```
 
 Spec status may be `unavailable` with a `reason` when no spec is confirmed. Publication decision is `comment` or `request_changes`; blocking findings with comment fallback require a reason. Set `reviewed` and `published` only after both the review and remote feedback verification complete. Blocked runs may save `status: blocked` with a reason and pending publication; never fill completion values from the template. Reviewed does not mean passed or approved. Return the verified feedback link to the caller.
+
+
+## 交付交接
+
+项目启用自动交付时，向现有评审回调提交当前来源和目标 SHA、双轴结论及已读回的评论链接。
+修复后的新提交由独立执行重新评审。评审标签用于展示当前结论，合入判定由项目交付入口消费同一份回执并核对平台门禁。

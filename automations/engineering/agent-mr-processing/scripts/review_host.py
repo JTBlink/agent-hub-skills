@@ -8,9 +8,9 @@ import subprocess
 from urllib.parse import quote, urlsplit
 
 
-def command(args, optional=False):
+def command(args, optional=False, *, timeout=45):
     result = subprocess.run(args, capture_output=True, text=True, encoding="utf-8",
-                            timeout=45, check=False,
+                            timeout=timeout, check=False,
                             env={**os.environ, "GH_PROMPT_DISABLED": "1"})
     if result.returncode and not optional:
         if any(value in result.stderr.lower() for value in ('403', 'forbidden', 'insufficient permission')):

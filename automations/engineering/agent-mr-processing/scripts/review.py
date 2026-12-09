@@ -3,8 +3,10 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 from pathlib import Path
 import runpy
+import subprocess
 import sys
 import uuid
 from datetime import datetime
@@ -46,9 +48,11 @@ def feedback(repo, snapshot):
     return changes, False, notes
 
 
-def choose(repo, max_pages, repairs=None):
-    # The API orders globally by creation time; stop after the first actionable request.
-    for item in repo.requests(max_pages):
+def choose(repo, max_pages, repairs=None, target_pr=None, recheck=False):
+    requests = ([repo.api(f"{repo.endpoint}/{target_pr}")]
+                if target_pr is not None else repo.requests(max_pages))
+    # The unscoped API orders globally by creation time.
+    for item in requests:
         snapshot = repo.snapshot(item)
         if not snapshot:
             continue
@@ -82,10 +86,12 @@ def choose(repo, max_pages, repairs=None):
                     snapshot['url'] + '#note_' + str(handoff.get('id', '')))
                 repairs.observe_handoff(snapshot, link)
             continue
-        completed = reviewed or any(review_marker(snapshot) in (n.get('body') or '') for n in notes)
+        completed = target_pr is None and (reviewed or any(
+            review_marker(snapshot) in (n.get('body') or '') for n in notes
+        ))
         legacy_review = bool(local and local['status'] == 'succeeded' and not same_review)
         needs_recovery = label_pending or legacy_review or (local and local['status'] in ('running', 'manual_pending', 'awaiting_review'))
-        if not needs_recovery and not changes and (completed or (
+        if not needs_recovery and not changes and not recheck and (completed or (
             same_review and verdict.get('verdict') == 'passed' and label_verified
         )):
             continue
@@ -109,6 +115,42 @@ def load_repairs(task, state_dir):
     return runpy.run_path(str(task / 'scripts/repair_state.py'))['RepairState'](state_dir)
 
 
+def project_delivery(repo, state_dir, command, after_review=False):
+    path = state_dir / "github-delivery.json"
+    if not path.is_file():
+        return None
+    delivery = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(delivery, dict) or (
+        repo.provider, repo.host, repo.path
+    ) != ("github", "github.com", delivery.get("repository")):
+        raise RuntimeError("交付入口必须绑定同一 GitHub.com 仓库。")
+    argv = delivery.get("argv")
+    if not isinstance(argv, list) or not argv or not all(
+        isinstance(arg, str) and arg.strip() for arg in argv
+    ) or any(arg == "--review-state" or arg.startswith("--review-state=") for arg in argv):
+        raise RuntimeError("交付入口必须配置非空 argv，由评审任务补充审查状态文件。")
+    args = [*argv, "--review-state", str(state_dir / "task-state.json")]
+    if after_review:
+        args.append("--wait")
+    result = json.loads(command(args, timeout=1200 if after_review else 180).stdout)
+    if not isinstance(result, dict) or not isinstance(result.get("phase"), str):
+        raise RuntimeError("交付入口未返回有效阶段。")
+    return result
+
+
+def delivery_review_target(result):
+    if result.get("phase") != "awaiting-review" or result.get("dryRun") is not False:
+        return None
+    number = result.get("prNumber")
+    if type(number) is not int or number < 1:
+        raise RuntimeError("交付入口未指定有效的待评审 PR。")
+    if (not isinstance(result.get("issueUrl"), str)
+            or not result["issueUrl"].startswith("https://github.com/")
+            or not re.fullmatch(r"[0-9a-f]{64}", result.get("specSha", ""))):
+        raise RuntimeError("交付入口未返回已授权的 Issue 与规格摘要。")
+    return number
+
+
 def main():
     # Redirected Windows task logs otherwise inherit a legacy ANSI encoding.
     for stream in (sys.stdout, sys.stderr):
@@ -122,7 +164,16 @@ def main():
         raise RuntimeError('max_pages 必须为 1–100 的整数。')
     state_dir = Path(os.environ.get('AGENT_HUB_STATE_DIR', str(task / '.local/state')))
     repairs = load_repairs(task, state_dir)
-    selected = choose(host.repository(config), pages, repairs)
+    repo = host.repository(config)
+    delivery = project_delivery(repo, state_dir, host.command)
+    target_pr = None
+    if delivery is not None:
+        print(json.dumps(delivery, ensure_ascii=False), flush=True)
+        target_pr = delivery_review_target(delivery)
+        if target_pr is None:
+            return 0
+    selected = choose(repo, pages, repairs, target_pr=target_pr,
+                      recheck=bool(delivery and delivery.get("recheck") is True))
     if not selected:
         print('已检查范围内没有待处理的 MR / PR。', flush=True)
         return 0
@@ -133,9 +184,16 @@ def main():
               record['attempts'][-1].get('run_id', '') if record['status'] == 'running' else uuid.uuid4().hex)
     callback = [sys.executable, str(task / 'scripts/repair_state.py'),
                 '--state-dir', str(state_dir), '--request', key, '--run-id', run_id]
+    if target_pr is not None:
+        callback.extend(['--spec-sha', delivery['specSha']])
     label_callback = [sys.executable, str(task / 'scripts/review_labels.py'),
                       '--state-dir', str(state_dir), '--request', key, '--run-id', run_id]
-    context = ('仅处理本轮指定请求；先读取 label_policy_path 的操作协议，再用提供的回调 argv 登记修复、'
+    scoped_spec = (
+        f"本轮 Spec 必须以已授权需求 {delivery['issueUrl']} 为准，核对规格 SHA-256 "
+        f"{delivery['specSha']}，不能用其他 Issue 替代。\n"
+        if target_pr is not None else ""
+    )
+    context = (scoped_spec + '仅处理本轮指定请求；先读取 label_policy_path 的操作协议，再用提供的回调 argv 登记修复、'
                '审查与标签结果。登记失败禁止修复；review_only 只做独立重审，reconcile_only 只核实旧结果，'
                'handoff_only 禁止继续修复，labels_only 只核实标签。新 SHA 待独立重审，修复者不签发 passed；'
                '只同步当前 MR/PR 的标签，不修改关联 Issue。不删除或改写累计计数。\n'
@@ -150,5 +208,5 @@ def main():
 if __name__ == '__main__':
     try:
         raise SystemExit(main())
-    except (RuntimeError, OSError, ValueError) as error:
+    except (RuntimeError, OSError, ValueError, subprocess.TimeoutExpired) as error:
         raise SystemExit(f'请求筛选未完成：{error}') from None

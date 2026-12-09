@@ -69,7 +69,8 @@ class RepairState:
                                  handoff_reason='已从平台读回人工接管标记。')
 
     def update(self, key, action, head, evidence='', comment_url='', *, run_id='',
-               base='', verdict='pending', blocking_count=0, standards='unavailable', spec='unavailable'):
+               base='', verdict='pending', blocking_count=0, standards='unavailable', spec='unavailable',
+               spec_sha=''):
         if not re.fullmatch(r'[0-9a-f]{40,64}', head):
             raise RuntimeError('必须提供实际源提交的完整 SHA。')
         with self.locked() as requests:
@@ -95,6 +96,8 @@ class RepairState:
                 if (record['status'] in ('running', 'manual') or not evidence.strip()
                         or not run_id or not re.fullmatch(r'[0-9a-f]{40,64}', base)):
                     raise RuntimeError('须提供审查执行身份、准确版本和证据，不能覆盖未确认修复。')
+                if spec_sha and not re.fullmatch(r'[0-9a-f]{64}', spec_sha):
+                    raise RuntimeError('需求授权摘要必须是完整的 SHA-256。')
                 if verdict not in ('pending', 'rejected', 'passed') or blocking_count < 0:
                     raise RuntimeError('审查结论或必修问题数量无效。')
                 if verdict == 'passed' and (blocking_count or standards != 'complete' or spec != 'complete'
@@ -112,7 +115,7 @@ class RepairState:
                     record['previous_review'] = prior
                 record['review'] = dict(verdict=verdict, head_sha=head, base_sha=base,
                                         run_id=run_id, evidence=evidence, blocking_count=blocking_count,
-                                        standards=standards, spec=spec, comment_url=comment_url)
+                                        standards=standards, spec=spec, spec_sha=spec_sha, comment_url=comment_url)
                 record['base_sha'] = base
                 record['status'] = ('succeeded' if verdict == 'passed' else 'manual_pending'
                                     if len(attempts) >= LIMIT else 'failed' if verdict == 'rejected'
@@ -143,13 +146,14 @@ def main():
     parser.add_argument('--verdict', choices=['pending', 'rejected', 'passed'], default='pending')
     parser.add_argument('--blocking-count', type=int, default=0)
     parser.add_argument('--standards', choices=['complete', 'unavailable'], default='unavailable')
+    parser.add_argument('--spec-sha', default='')
     parser.add_argument('--spec', choices=['complete', 'unavailable'], default='unavailable')
     args = parser.parse_args()
     record = RepairState(args.state_dir).update(args.request, args.action, args.head,
                                                args.evidence, args.comment_url, run_id=args.run_id,
                                                base=args.base, verdict=args.verdict,
                                                blocking_count=args.blocking_count,
-                                               standards=args.standards, spec=args.spec)
+                                               standards=args.standards, spec=args.spec, spec_sha=args.spec_sha)
     print(json.dumps({'status': record['status'], 'attempts': len(record['attempts']),
                       'limit': LIMIT}, ensure_ascii=False))
 

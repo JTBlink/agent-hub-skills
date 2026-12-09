@@ -17,7 +17,7 @@ agent-hub-cli automations import --path ./automations/system/disk-cleanup
 | [项目巡检](engineering/agent-maintenance/)       | 检查项目及工程状态   |
 | [PR / MR 代码审查](engineering/agent-mr-processing/) | 审查开放的变更   |
 | [Issue 处理](engineering/agent-issue-processing/) | 处理项目工作项      |
-| [仓库健康审计](engineering/repository-audit/)    | 检查依赖与验证状态   |
+| [仓库健康审计](engineering/repository-audit/)    | 每天检测新提交，审计并验证后提交修复 |
 | [每日项目摘要](engineering/daily-summary/)      | 汇总进展与下一步建议 |
 | [清理磁盘缓存](system/disk-cleanup/)             | 清理过期磁盘缓存     |
 | [定时重置网络](system/network-reset/)            | macOS 网络维护      |

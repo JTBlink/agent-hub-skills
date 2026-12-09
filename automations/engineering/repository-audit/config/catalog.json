@@ -1,20 +1,20 @@
 {
   "id": "repository-audit",
   "title": {
-    "en": "Weekday repository audit",
-    "zh": "工作日仓库审计",
-    "zh-TW": "工作日儲存庫稽核"
+    "en": "Daily repository audit",
+    "zh": "每日仓库审计",
+    "zh-TW": "每日儲存庫稽核"
   },
   "description": {
-    "en": "Inspect repository health and suggest follow-up work.",
-    "zh": "检查仓库健康状况，汇总问题与后续建议。",
-    "zh-TW": "檢查儲存庫健康狀況，彙整問題與後續建議。"
+    "en": "Audit new commits, verify and commit confirmed fixes.",
+    "zh": "检测新提交，审计后验证并提交明确可修复的问题。",
+    "zh-TW": "偵測新提交，稽核後驗證並提交明確可修復的問題。"
   },
   "prompt": {
-    "en": "Inspect this repository: dependencies, failing tests, lint/type errors and risky open changes. Summarize evidence and recommend next actions. Report findings without changing files.",
-    "zh": "检查当前仓库的依赖更新、失败测试、lint/类型检查状态和有风险的未提交改动。汇总证据与问题，给出下一步建议，只报告结果，不修改文件。",
-    "zh-TW": "檢查目前儲存庫的相依更新、失敗測試、lint/型別檢查狀態與有風險的未提交變更。彙整證據與問題，提供下一步建議，只報告結果，不修改檔案。"
+    "en": "Use the repository-audit skill to review new commits, verify confirmed fixes, and commit only this run’s changes locally.",
+    "zh": "调用 $repository-audit 审计新增提交，验证确认的修复并只提交本轮改动。",
+    "zh-TW": "呼叫 $repository-audit 稽核新增提交，驗證確認的修復並只提交本輪變更。"
   },
   "default_enabled": true,
-  "entrypoint": "scripts/agent.py"
+  "entrypoint": "scripts/audit.py"
 }

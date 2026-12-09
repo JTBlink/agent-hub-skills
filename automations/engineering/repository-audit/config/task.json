@@ -1,9 +1,9 @@
 {
-  "version": "2.2.0",
+  "version": "2.3.0",
   "schema_version": 1,
   "shell": "sh",
   "draft": {
-    "name": "Weekday repository audit",
+    "name": "Daily repository audit",
     "provider": "system",
     "content": "sh './scripts/run.sh'",
     "workdir": null,
@@ -11,11 +11,12 @@
       "kind": "daily",
       "hour": 9,
       "minute": 0,
-      "weekdays": true
+      "weekdays": false
     },
     "enabled": false
   },
   "files": [
+    "scripts/audit.py",
     "scripts/agent.py",
     "scripts/run.sh",
     "config/agent.json",

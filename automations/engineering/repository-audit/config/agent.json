@@ -2,7 +2,7 @@
   "runner": {
     "kind": "default",
     "session": "default",
-    "title": "Weekday repository audit"
+    "title": "[auto] Daily repository audit"
   },
   "launch": {
     "arguments": []

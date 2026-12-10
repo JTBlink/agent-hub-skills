@@ -27,6 +27,12 @@
 
 每条规则写出适用条件、执行动作和可回验的结果。例如，「改动公共接口时核对现有调用方和旧数据，运行该接口的集成测试，记录验证命令和结果」。项目层可进一步写出配置中的真实命令与目录。AgentHub 的模块测试放在被测文件旁的 `tests/` 子目录；目标项目采用其他惯例时，记录其测试运行器能实际发现的路径。
 
+## AgentHub 双仓落地
+
+- [应用仓库的开发规则](https://github.com/JTBlink/agent-hub/blob/main/.agents/rules/project/development.md)将应用、CLI 和运行器的实现留在应用仓库。公开内容仓库负责 Skill、插件清单和任务模板。任务定义维护在包清单，执行和存储的公共实现维护在运行器，任务包只分发所需的薄适配器。[自动化任务编写规范](https://github.com/JTBlink/agent-hub/blob/main/docs/product/automation-authoring.md)
+- 公开内容仓库修改任务包后按影响范围运行文件预检、CLI 导入预览和测试。分发内容的版本记录在任务或插件清单。需要随应用或 SDK 分发时，再以公开仓库的已发布提交更新默认内容快照。[公开内容仓库项目规则](https://github.com/JTBlink/agent-hub-skills/blob/main/.agents/rules/project/README.md) · [默认内容快照](https://github.com/JTBlink/agent-hub/blob/main/docs/product-development.md)
+- 两仓的主线交付都核对已验收候选与远端基线。公开内容仓库以完整候选 SHA 执行快进推送并读回结果。项目有分支保护、平台合入或专用 CI 时，将这些条件写进该项目的交付规则。[公开内容仓库 Git 工作流](https://github.com/JTBlink/agent-hub-skills/blob/main/.agents/rules/project/git-workflow.md)
+
 ## 更新已有规则
 
 - 从入口追到权威文件，先复用已有内容。多个文档表达同一规范时，在已有权威位置集中维护，其余位置保留指针。目标项目已采用稳定布局时保留原路径。

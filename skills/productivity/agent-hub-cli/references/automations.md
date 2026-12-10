@@ -339,6 +339,30 @@ arguments. Prompt delivery follows the selected backend. The launcher also
 applies the backend's automatic startup guards when the executable is named
 `codex` or `codex.exe`.
 
+For explicit, owned worktree closeout after managed acceptance, run the task
+from outside the checkout. Set `AGENT_HUB_WORKTREE_ACCEPTANCE_FILE` to a private
+local JSON file for this task, or set `worktree_acceptance` directly in the
+managed request. The CLI reads the local file when starting a new execution. It accepts `worktree_path`, `project_id`, and
+`argv`. The direct request uses the same absolute checkout as `workdir` and
+only `project_id` and `argv` in `worktree_acceptance`.
+
+```json
+{
+  "worktree_path": "/workspace/example-worktrees/work-issue-42",
+  "project_id": "registered-project-id",
+  "argv": ["sh", "scripts/verify-issue-42.sh"]
+}
+```
+
+The task creator owns this checkout. After a fresh Herdr Core turn, the executor
+runs the task's verifier against the committed checkout. Exit zero authorizes
+the executor to fast-forward local `main` to the verified commit and remove the
+clean, unused checkout. The Git source branch stays available. If verification,
+fast-forward, or cleanup cannot proceed, the task reports the reason and retains
+the checkout. Keep task files, run state, and the scheduler's directory outside
+the checkout. The option applies to new runs; existing-session reconcile and
+recovery remain inspectable through their original requests without this option.
+
 Use `agents launch status --state-directory <path>` for read-only inspection.
 `agents launch runtime state-store` returns the shared Python storage module path.
 Never clear state or repeat an uncertain execution to compensate for an old CLI;

@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "agent-hub-skills",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "AgentHub public skills — agent workflow and productivity tools.",
   "author": {
     "name": "JTStudio",

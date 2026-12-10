@@ -1,0 +1,4 @@
+interface:
+  display_name: "配置项目工程规范"
+  short_description: "按 AgentHub 的分层约定提取、配置和维护项目工程规则"
+  default_prompt: "用 $setup-agent-hub 梳理当前项目的工程约定，按实际技术栈配置规则入口和验证规范。"

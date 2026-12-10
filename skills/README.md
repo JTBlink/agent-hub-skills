@@ -36,7 +36,7 @@ claude plugin install agent-hub-skills@agent-hub-skills
 
 ### [Engineering](engineering/)
 
-开发工作流类 Skill，包括 [code-review](engineering/code-review/SKILL.md) 双轴审查与反馈。
+开发工作流类 Skill，包括 [code-review](engineering/code-review/SKILL.md) 双轴审查与反馈，以及 [setup-agent-hub](engineering/setup-agent-hub/SKILL.md) 工程规则初始化。
 
 ### [In Progress](in-progress/)
 

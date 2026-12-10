@@ -1,93 +1,91 @@
 ---
 name: code-review
-description: 'Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo''s documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to "review since X".'
+description: 对比指定基准（提交、分支、标签或合并基点）审查改动。分别检查代码是否符合仓库规范（Standards），以及是否满足原始 Issue 或规格（Spec）。由两个子 Agent 并行审查并分别报告。适用于审查分支、PR、进行中的改动，或指定起点的代码变更。
 ---
 
-Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
+对比 `HEAD` 与用户指定的基准，从两个维度审查差异。
 
-- **Standards**: does the code conform to this repo's documented coding standards?
-- **Spec**: does the code faithfully implement the originating issue / spec?
+- **规范（Standards）**：代码是否符合仓库已记录的编码规范？
+- **需求（Spec）**：代码是否准确实现原始 Issue 或规格中的要求？
 
-Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
+为两个维度分别启动子 Agent，并行审查。每个子 Agent 使用独立的新上下文，最后由本技能汇总结果。
 
-Use the repository's issue tracker configuration. If it is missing, ask for the spec source; in unattended mode report the blocker.
+使用仓库配置的 Issue 跟踪流程。若缺少配置，向用户询问规格来源。无人值守时报告阻塞原因。
 
-## Publishing and automation
+## 发布与自动化
 
-When asked to publish PR/MR feedback or save an automation report, read [published review](references/published-review.md). It defines pinned request inputs, publication, deduplication and the report format. These options do not change ordinary local reviews.
+需要发布 PR/MR 反馈或保存自动化报告时，阅读[评审发布规则](references/published-review.md)，按其中的要求固定请求输入、发布反馈、去重和编写报告。普通本地审查沿用下列流程。
 
-## Process
+## 审查流程
 
-### 1. Pin the fixed point
+### 1. 固定比较基准
 
-Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If they didn't specify one, ask for it.
+使用用户指定的提交 SHA、分支名、标签或 `main`、`HEAD~5` 等 Git 引用。用户未指定时，询问比较基准。
 
-Capture the diff command once: `git diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base). Also note the list of commits via `git log <fixed-point>..HEAD --oneline`.
+记录差异命令 `git diff <fixed-point>...HEAD`。三个点表示从合并基点开始比较。另用 `git log <fixed-point>..HEAD --oneline` 记录提交列表。
 
-Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside two parallel sub-agents.
+先运行 `git rev-parse <fixed-point>` 验证引用，再确认差异非空。引用无效或差异为空时，在启动子 Agent 前结束本轮审查并说明原因。
 
-### 2. Identify the spec source
+### 2. 确认规格来源
 
-Look for the originating spec, in this order:
+按以下顺序查找原始规格。
 
-1. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.), fetched via the workflow in the tracker doc.
-2. A path the user passed as an argument.
-3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
-4. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
+1. 查找提交消息引用的 Issue，例如 `#123`、`Closes #45` 或 GitLab 的 `!67`，按 Issue 跟踪文档中的流程读取。
+2. 查找用户作为参数提供的文件路径。
+3. 在 `docs/`、`specs/` 或 `.scratch/` 中查找与分支名或功能对应的规格文件。
+4. 仍未找到时，询问用户规格在哪里。用户确认没有规格时，跳过 **Spec** 审查并记录 `no spec available`。
 
-### 3. Identify the standards sources
+### 3. 确认规范来源
 
-Search the repo for every file that documents how code should be written. When `CODING_STANDARDS.md` or `CONTRIBUTING.md` exists, it must be on the list.
+在仓库中查找所有说明编码要求的文件。存在 `CODING_STANDARDS.md` 或 `CONTRIBUTING.md` 时，将其纳入清单。
 
-On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
+规范审查还应参考 Fowler 在《重构》第 3 章中列出的代码坏味道。即使仓库没有规范，也使用下列清单。
 
-- **The repo overrides.** A documented repo standard always wins; where it endorses something the baseline would flag, suppress the smell.
-- **Always a judgement call.** Each smell is a labelled heuristic ("possible Feature Envy"), never a hard violation. Like any standard here, skip anything tooling already enforces.
+- **仓库规范优先。** 仓库文档明确认可某种写法时，跳过与其冲突的坏味道判断。
+- **坏味道需要结合上下文判断。** 使用「可能存在依恋情结（Feature Envy）」等措辞，将其标明为判断项。跳过工具已强制检查的内容。
 
-Each smell reads _what it is_ → _how to fix_; match it against the diff:
+逐条对照差异，使用以下判断和处理方式。
 
-- **Mysterious Name**: a function, variable, or type whose name doesn't reveal what it does or holds. → rename it; if no honest name comes, the design's murky.
-- **Duplicated Code**: the same logic shape appears in more than one hunk or file in the change. → extract the shared shape, call it from both.
-- **Feature Envy**: a method that reaches into another object's data more than its own. → move the method onto the data it envies.
-- **Data Clumps**: the same few fields or params keep travelling together (a type wanting to be born). → bundle them into one type, pass that.
-- **Primitive Obsession**: a primitive or string standing in for a domain concept that deserves its own type. → give the concept its own small type.
-- **Repeated Switches**: the same `switch`/`if`-cascade on the same type recurs across the change. → replace with polymorphism, or one map both sites share.
-- **Shotgun Surgery**: one logical change forces scattered edits across many files in the diff. → gather what changes together into one module.
-- **Divergent Change**: one file or module is edited for several unrelated reasons. → split so each module changes for one reason.
-- **Speculative Generality**: abstraction, parameters, or hooks added for needs the spec doesn't have. → delete it; inline back until a real need shows.
-- **Message Chains**: long `a.b().c().d()` navigation the caller shouldn't depend on. → hide the walk behind one method on the first object.
-- **Middle Man**: a class or function that mostly just delegates onward. → cut it, call the real target direct.
-- **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
+- **神秘命名（Mysterious Name）**。函数、变量或类型的名字无法说明用途或内容。重命名。如果想不出准确的名字，重新检查设计是否清晰。
+- **重复代码（Duplicated Code）**。相同的逻辑出现在多个修改片段或文件中。提取并共用这段逻辑。
+- **依恋情结（Feature Envy）**。某个方法使用其他对象的数据多于自身数据。将该方法移动到持有相关数据的对象上。
+- **数据泥团（Data Clumps）**。同一组字段或参数总是一起出现。将它们组织为一个类型并传递该类型。
+- **基本类型偏执（Primitive Obsession）**。用基本类型或字符串表示适合独立建模的领域概念。为该概念定义一个小类型。
+- **重复的分支判断（Repeated Switches）**。多处针对同一类型重复编写 `switch` 或一连串 `if`。使用多态，或让各处共享一张映射表。
+- **霰弹式修改（Shotgun Surgery）**。一个逻辑改动需要分散修改多个文件。将总是一起变动的内容归到同一模块。
+- **发散式变化（Divergent Change）**。同一个文件或模块因多个无关原因而修改。按变化原因拆分职责。
+- **夸夸其谈的通用性（Speculative Generality）**。为了规格没有提出的需求添加抽象、参数或钩子。移除或内联这些内容，等出现实际需求再引入。
+- **消息链（Message Chains）**。调用方依赖 `a.b().c().d()` 这样的长调用链。在第一个对象上提供方法封装内部导航。
+- **中间人（Middle Man）**。类或函数的大部分工作只是转发调用。移除多余的转发层，直接调用实际处理方。
+- **被拒绝的遗赠（Refused Bequest）**。子类或实现者忽略或覆写大部分继承行为。移除继承，改用组合。
 
-### 4. Spawn both sub-agents in parallel
+### 4. 并行执行审查
 
-Issue both sub-agent calls together, in the foreground, and aggregate the reports they return.
+在前台同时调用两个子 Agent，汇总它们返回的报告。
 
-**Standards sub-agent prompt** should include:
+**Standards 子 Agent 的提示词**需要包含以下内容。
 
-- The full diff command and commit list.
-- The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
-- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words."
+- 完整的差异命令和提交列表。
+- 第 3 步找到的规范文件清单，以及第 3 步的完整坏味道清单。子 Agent 无法通过其他途径读取这份清单。
+- 审查要求。按相关文件和差异片段报告两类发现。对每处违反仓库书面规范的问题，引用规范所在文件及条款。对每处可能的坏味道，给出名称和相关差异片段。仓库规范优先，违反书面规范可以构成明确问题，坏味道始终作为判断项。跳过工具已强制检查的内容。报告少于 400 词。
 
-**Spec sub-agent prompt** should include:
+**Spec 子 Agent 的提示词**需要包含以下内容。
 
-- The diff command and commit list.
-- The path or fetched contents of the spec.
-- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
+- 差异命令和提交列表。
+- 规格路径或已读取的规格内容。
+- 审查要求。报告遗漏或仅部分实现的要求、超出需求范围的行为，以及看似实现但实现有误的要求。每条发现引用对应的规格原文。报告少于 400 词。
 
-If the spec is missing, skip the Spec sub-agent and note this in the final report.
+缺少规格时，跳过 Spec 子 Agent，并在最终报告中注明。
 
-### 5. Aggregate
+### 5. 汇总结果
 
-Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
+使用 `## Standards` 和 `## Spec` 分别呈现两份报告。可保留原文或轻微整理，保留各报告的独立性和原有排序。
 
-End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
+最后用一行总结各维度的发现数量及该维度内最严重的问题（如有）。
 
-## Why two axes
+## 两个审查维度的作用
 
-A change can pass one axis and fail the other:
+- 代码遵循所有规范，但实现了错误的功能，此时 Standards 通过，Spec 不通过。
+- 代码实现了 Issue 的全部要求，但违反了项目约定，此时 Spec 通过，Standards 不通过。
 
-- Code that follows every standard but implements the wrong thing → **Standards pass, Spec fail.**
-- Code that does exactly what the issue asked but breaks the project's conventions → **Spec pass, Standards fail.**
-
-Reporting them separately stops one axis from masking the other.
+分别报告可以确保两个维度的问题都能被看到。

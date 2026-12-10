@@ -1,6 +1,6 @@
-# Quick commands
+# 桌面快捷指令
 
-Use the resolved CLI from the Skill entrypoint. Check `shortcuts --help` before using this feature.
+使用技能入口定位的 CLI，先查看 `shortcuts --help`。
 
 ```bash
 "$SM" --json shortcuts list
@@ -15,16 +15,18 @@ Use the resolved CLI from the Skill entrypoint. Check `shortcuts --help` before 
 "$SM" --json shortcuts delete build-check
 ```
 
-Use an ID or an exact unique name. Set `--project <project ID or name>` when restricting a user toolbar shortcut to a project. Use `update --global` to restore global scope. List with `--project` to see the effective shortcuts. Keep names short and put the actual task in the command or prompt. Use `--command-file -` or `--prompt-file -` for multiline input from stdin. For Agent shortcuts, `--scheme` pins a launch scheme and `--default-scheme` follows the Agent's default. `--visible false` hides the button without deleting the definition.
+使用 ID 或唯一且完全匹配的名称。要将用户工具栏中的快捷指令限制在某个项目，设置 `--project <project ID or name>`。用 `update --global` 恢复全局范围，用 `list --project` 查看项目中实际生效的指令。名称宜简短，具体任务写在命令或提示词中。`--command-file -` 和 `--prompt-file -` 可从标准输入读取多行内容。Agent 快捷指令可用 `--scheme` 固定启动方案，或用 `--default-scheme` 跟随该 Agent 的默认方案。`--visible false` 隐藏按钮并保留定义。
 
 ```bash
 "$SM" --json shortcuts run review --project "<project>" --worktree "<checkout>"
 "$SM" shortcuts run build-check --here
 ```
 
-Add `--project <project>` or `--worktree <checkout>` to `shortcuts list` and `shortcuts show` to inspect effective definitions. Use the ID when multiple shortcuts in the target checkout share a name. The add, update, move, and delete commands edit user toolbar settings.
+在 `shortcuts list` 和 `shortcuts show` 中加入 `--project <project>` 或 `--worktree <checkout>` 可查看实际生效的定义。目标检出里有同名指令时，使用 ID。添加、更新、移动和删除会修改用户工具栏设置。
 
-## Configure a worktree
+<a id="configure-a-worktree"></a>
+
+## 配置工作树
 
 ```bash
 "$SM" --json shortcuts config show --worktree "<checkout>"
@@ -32,7 +34,7 @@ Add `--project <project>` or `--worktree <checkout>` to `shortcuts list` and `sh
 "$SM" --json shortcuts show review --worktree "<checkout>"
 ```
 
-The config commands use the current registered checkout by default. Provide `--project` or `--worktree` to select a target explicitly. The show response contains `revision` and `document`. Build the draft from `document`, retain unrelated entries, and use its original revision when applying changes. Applying replaces the whole `.agent-hub/shortcuts.json` in that checkout. Use `--file -` for JSON on stdin. Add or edit members under `overrides` and `entries` in the same draft. Remove an override from the draft to restore inheritance, or remove an entry to delete that project-only shortcut.
+配置命令默认使用当前已登记的检出，也可通过 `--project` 或 `--worktree` 显式选择。`show` 的返回值包含 `revision` 和 `document`。以 `document` 为基础编辑，保留无关条目，应用时传入同一次读取的修订号。应用会整体替换目标检出中的 `.agent-hub/shortcuts.json`，也可用 `--file -` 从标准输入读取 JSON。在同一份草稿中增改 `overrides` 和 `entries` 的条目。从草稿中移除一项覆盖即可恢复继承，移除一项项目专用条目即可删除对应指令。
 
 ```json
 {
@@ -47,14 +49,14 @@ The config commands use the current registered checkout by default. Provide `--p
 }
 ```
 
-Each override uses a saved shortcut's stable ID and inherits fields it omits. Use `null` to clear optional text settings and `false` to override enabled flags.
+每项覆盖使用已有快捷指令的稳定 ID。省略的字段继承原值，`null` 清空可选文本设置，`false` 覆盖已开启的布尔选项。
 
-Set `--new-tab true` to create a fresh desktop tab on each run and keep the old tabs and their output. In the default run mode, a prompt shortcut sends to the selected conversation when its Agent matches the shortcut. Select that Agent in the target checkout before running the shortcut. The desktop prompts you to select a matching conversation if needed. The setting applies to desktop execution, including CLI requests sent to the desktop.
+`--new-tab true` 每次运行都会创建新的桌面标签页，旧标签页及其输出继续保留。默认运行方式下，若当前选中会话的 Agent 与提示词快捷指令匹配，桌面应用会向该会话发送提示词。运行前在目标检出中选中对应 Agent，必要时桌面应用会提示选择匹配的会话。该设置适用于桌面执行，包括 CLI 交由桌面应用的请求。
 
-For Codex shortcuts, set `--fresh-context true` to reuse the tab with a fresh conversation. On a reused Herdr Core terminal, the desktop confirms the new conversation before delivering the prompt. The first launch uses the usual backend selection. Automatic reset of an already open embedded conversation is unavailable. Set `--fresh-context false` for ordinary conversation reuse.
+Codex 快捷指令使用 `--fresh-context true` 可以复用标签页并开启新会话。在复用的 Herdr Core 终端中，桌面应用确认新会话后发送提示词。首次启动沿用常规后端选择。已打开的内嵌会话无法自动重置。使用 `--fresh-context false` 恢复普通的会话复用。
 
-Set `--dedicated-tab true` to reuse one tab for an Agent shortcut in each checkout. The desktop opens it on the first run using Herdr Core. Rapid or busy-time repeats leave the current turn alone. Click again after the Agent finishes to start another turn. Use `--dedicated-tab false` to restore the default mode.
+`--dedicated-tab true` 让同一检出中的 Agent 快捷指令复用一个专用标签页，桌面应用在首次执行时通过 Herdr Core 打开它。快速重复点击或忙碌期间再次执行会保留当前回合。Agent 完成后再次点击可开始新回合。`--dedicated-tab false` 恢复默认模式。
 
-The default route uses the running desktop's main workspace. It resolves the registered project and checkout from the current directory unless you specify them. It follows the same pane selection and prompt delivery rules as a toolbar click. A receipt of `requested` means the desktop accepted the request. Check the tab for execution or errors before retrying an uncertain request.
+默认通过运行中的桌面主工作区执行。未明确指定时，根据当前目录定位已登记项目及检出。面板选择和提示词投递沿用点击工具栏按钮时的规则。`requested` 表示桌面应用已收到请求。请求是否已执行不明确时，先在标签页核对执行状态或错误，再决定是否重试。
 
-Use `--here` to run in the calling terminal with the child's exit code. Leave off `--json` in that mode because the child writes to the terminal. A shortcut configured with `--require-core` uses desktop execution. Changes follow the app's existing backup and sync configuration. Verify edits with `show` before triggering them.
+`--here` 在当前终端运行并返回子进程的退出码。因为子进程直接写终端，此模式应省略 `--json`。设置了 `--require-core` 的快捷指令通过桌面应用执行。改动沿用应用现有的备份和同步配置，执行前用 `show` 核对修改。

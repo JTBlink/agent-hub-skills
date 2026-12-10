@@ -1,7 +1,9 @@
-# Productivity
+# 效率工具
 
-工作流与 Agent 管理类 Skill。
+工作流与 Agent 管理类技能。
 
-| Skill                                   | 描述                              |
-| --------------------------------------- | --------------------------------- |
-| [agent-hub-cli](agent-hub-cli/SKILL.md) | 通过 agent-hub-cli 管理共享技能库 |
+| 技能 | 用途 |
+| --- | --- |
+| [agent-hub-cli](agent-hub-cli/SKILL.md) | 管理共享技能库、技能组、自动化任务和桌面快捷指令 |
+
+[返回技能目录](../README.md)

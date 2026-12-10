@@ -250,10 +250,7 @@ python3 <skill-dir>/scripts/check_task_files.py <task-package-directory>
 
 ## 现有 CLI 兼容约定
 
-Use this workflow when the user wants an Agent to create, inspect, schedule, or
-manually trigger a local automation. First check `automations --help`; an older
-CLI may lack this feature. Update the matching app/CLI rather than editing
-scheduler files or Hermes jobs.json as a fallback.
+用户要求 Agent 创建、检查、调度或手动触发本地自动化时，使用此流程。先检查 `automations --help`。旧版 CLI 可能没有此功能，应升级配套应用和 CLI。通过原生命令管理任务，调度器文件和 Hermes 的 `jobs.json` 由应用维护。
 
 ```bash
 "$SM" --json automations templates
@@ -264,87 +261,25 @@ scheduler files or Hermes jobs.json as a fallback.
 "$SM" --json automations logs '<task-id>'
 ```
 
-Marketplace tasks are read-only: view them with `templates` or an import preview,
-and install an independent local instance with `create --template <template-id>`
-or `import --path <package>`. Never edit, delete, pause, or run the marketplace source.
-Editing scripts, changing schedules, pausing/resuming, running, and removing
-operate on the local instance ID returned by creation or `list`. Local
-changes and deletion do not update or delete the marketplace original.
+市场模板是只读资源，通过 `templates` 或导入预览查看。使用 `create --template <template-id>` 或 `import --path <package>` 安装为独立的本地实例。编辑脚本、修改调度、暂停、恢复、运行和删除都使用创建命令或 `list` 返回的本地实例 ID。对本地实例的操作不会改写市场模板。
 
-`list` defaults to tasks created by AgentHub, matching the desktop view. Use
-`list --origin all` only when the user asks for tasks from other sources, or
-`--origin external` for external tasks. Add `--show-system` to an explicit
-`--origin all` query when operating-system built-in tasks are also requested.
+`list` 默认列出 AgentHub 创建的任务，与桌面界面一致。用户要求查看其他来源时，使用 `list --origin all`，只查外部任务时用 `--origin external`。用户也要求操作系统内置任务时，在 `--origin all` 查询中加上 `--show-system`。
 
-Resolve the exact ID from `list`, then inspect the command/prompt and working
-directory with `show` before running the user-selected task. Use `can_run` and
-`can_edit`; existing external system jobs are read-only. Running returns
-`state=requested`, which is not execution success. Read a fresh `show` result
-and distinguish its latest run from an older result; do not repeatedly trigger
-a task because status has not updated yet. Paused or terminal Hermes tasks need
-an explicit resume/repair before running.
+运行用户所选任务前，先通过 `list` 找到准确 ID，再用 `show` 检查命令或提示词和工作目录。依据 `can_run` 和 `can_edit` 判断可执行操作，外部系统任务按只读处理。运行命令返回 `state=requested` 后，重新调用 `show`，区分这一次运行和旧结果。等待状态更新期间避免重复触发。暂停或已终止的 Hermes 任务，运行前需明确恢复或修复。
 
-Use `create --template <template-id>` for the platform-correct built-in starters,
-or `create --file task.json` for a definition. `edit <id> --file task.json
---revision <revision>` protects managed tasks from stale edits. New task packages are provisioned under `~/.agent-hub/automations/<task-name>/`;
-occupied names receive numeric suffixes. Renaming preserves the allocated path.
-The project `workdir` is a separate local binding, defaulting to execution in the
-package. Existing custom and UUID directories remain supported as legacy tasks.
-New packages are discovered independently of the legacy `tasks.json`. Task
-content and runtime requirements join Git backup; local registrations, bindings,
-environments and logs stay local.
+使用 `create --template <template-id>` 选择适用当前平台的内置模板，或用 `create --file task.json` 从定义创建任务。修改受管任务时，通过 `edit <id> --file task.json --revision <revision>` 避免覆盖较新的内容。新任务包放在 `~/.agent-hub/automations/<task-name>/`，名称冲突时加数字后缀，重命名保留原路径。项目 `workdir` 是独立的本地绑定，省略时在任务包内运行。已存在的自定义和 UUID 目录继续按旧版任务处理。新任务包独立于旧版 `tasks.json` 发现。任务内容和运行要求纳入 Git 备份，本地注册、绑定、环境和日志保存在本机。
 
-To configure a starter before registration, export its `draft` from `templates`
-to `task.json`, set the existing absolute `workdir` and desired `schedule`, then
-use `create --file task.json`. For an existing task, read `show`, edit its
-`definition` as `task.json`, and pass the returned `revision` to `edit`. Never
-pass the entire `show` response as a draft. `pause`, `resume`, and `remove` use
-the same exact task ID; use `runs` and `logs --run` to inspect an execution.
+注册模板前需要调整配置时，从 `templates` 取出 `draft` 并写入 `task.json`，设置已经存在的绝对 `workdir` 和所需的 `schedule`，再调用 `create --file task.json`。已有任务通过 `show` 读取，将 `definition` 作为 `task.json` 编辑，把返回的 `revision` 传给 `edit`。草稿只使用 `definition` 部分。`pause`、`resume` 和 `remove` 使用同一准确任务 ID。用 `runs` 和 `logs --run` 检查指定运行。
 
-`copy <id> --name <name>` creates an independent paused task containing all
-declared scripts, prompts, configuration, schedule and runtime requirements.
-Use `show` and `edit --file ... --revision ...` to modify any part of the copy.
-The original task is untouched; runtime environments, history and business state
-are not copied. External project bindings are retained; bindings into the source
-package use the new package by default. The GUI Copy action opens the full editor
-before creating the independent task.
+`copy <id> --name <name>` 创建独立且暂停的任务，保留源任务声明的脚本、提示词、配置、调度和运行要求。用 `show` 和 `edit --file ... --revision ...` 修改副本。原任务和运行环境不变，历史与业务状态留在原实例。外部项目绑定会保留，原先绑定源任务包的工作目录默认改绑到新包。桌面应用的复制操作会先打开完整编辑器，再创建独立任务。
 
-New system tasks execute `sh './scripts/run.sh'` (`& './scripts/run.ps1'` on
-Windows). Templates use `TASK.md` as their instruction entrypoint, `config/task.json`
-for the manifest, `config/` for JSON settings, `scripts/` for executable files,
-and optional `references/` for details. `prompts/prompt.md` is the fixed Agent prompt entrypoint. The embedded catalog renders business scripts and thin adapters
-into each independent package. Agent lifecycle and state storage are maintained
-once in AgentHub core, published by the matching CLI as content-versioned modules;
-new tasks require that CLI, not a running desktop. Edit declared files or use the
-editor; a successful save increments the numeric revision, while direct file
-changes are detected through an opaque content-derived revision, so always
-re-read before an update. Private state and runs live in `.local/`; Python dependencies have
-private environments. Legacy task layouts remain supported until explicit
-`migrate`.
+新系统任务执行 `sh './scripts/run.sh'`，Windows 上执行 `& './scripts/run.ps1'`。模板以 `TASK.md` 为说明入口，使用 `config/task.json` 保存清单，JSON 配置放在 `config/`，可执行文件放在 `scripts/`，补充说明可放在 `references/`。Agent 提示词入口固定为 `prompts/prompt.md`。内置目录将业务脚本和薄适配器生成到每个独立任务包中。Agent 生命周期和状态存储由 AgentHub core 统一维护，配套 CLI 按内容版本发布共享模块。新任务可直接由该 CLI 运行。可修改已声明的文件，也可使用编辑器。保存成功会增加数字修订号，外部直接改文件会生成基于内容的修订值。更新前重新读取。私有状态和运行记录在 `.local/`，Python 依赖使用独立环境。执行 `migrate` 前，旧版目录布局仍受支持。
 
-Run `automations audit --path <repository-or-task-directory>` to inspect source
-packages, or `automations audit` to inspect all installed non-system sources.
-Audit is read-only and reports copied runtimes or storage implementations without
-executing tasks or overwriting custom business logic. A non-zero result requires
-review; native Hermes and vendor services retain their original execution model.
+用 `automations audit --path <repository-or-task-directory>` 检查源任务包，或用 `automations audit` 检查本机全部非系统来源。审计只读，报告重复打包的运行时或状态存储实现。非零退出码需要查看具体发现。原生 Hermes 和供应商服务沿用各自的执行方式。
 
-Managed Agent execution uses `agents launch execute` with an explicit JSON
-request on stdin: absolute `config_file`, `prompt_file`, `state_directory`,
-`identity_directory`, `workdir`, plus optional `prompt_context`. The task adapter
-supplies its scripts directory as the stable identity, preserving old checkpoints.
-Omit `launch.scheme_id` to follow the selected Agent's current default, or save a
-scheme ID to use that scheme. A deleted fixed scheme fails before the executor
-starts a terminal. A custom Codex executable receives its scheme and task
-arguments. Prompt delivery follows the selected backend. The launcher also
-applies the backend's automatic startup guards when the executable is named
-`codex` or `codex.exe`.
+受管 Agent 通过 `agents launch execute` 执行，从标准输入接收明确的 JSON 请求。`config_file`、`prompt_file`、`state_directory`、`identity_directory` 和 `workdir` 使用绝对路径，`prompt_context` 为可选字段。任务适配器使用其脚本目录作为稳定身份，以保留既有检查点。省略 `launch.scheme_id` 时跟随当时所选 Agent 的默认方案，填写方案 ID 时使用固定方案。固定方案已删除时，执行器会在启动终端前报错。自定义 Codex 可执行文件接收方案参数和任务参数。提示词由所选后端投递。可执行文件名为 `codex` 或 `codex.exe` 时，启动器还会应用该后端的自动启动保护。
 
-For explicit, owned worktree closeout after managed acceptance, run the task
-from outside the checkout. Set `AGENT_HUB_WORKTREE_ACCEPTANCE_FILE` to a private
-local JSON file for this task, or set `worktree_acceptance` directly in the
-managed request. The CLI reads the local file when starting a new execution. It accepts `worktree_path`, `project_id`, and
-`argv`. The direct request uses the same absolute checkout as `workdir` and
-only `project_id` and `argv` in `worktree_acceptance`.
+需要在受管验收后明确收尾某个归属清楚的 worktree 时，应从检出目录之外运行任务。将 `AGENT_HUB_WORKTREE_ACCEPTANCE_FILE` 指向该任务的本地私有 JSON 文件，也可在受管请求中直接设置 `worktree_acceptance`。CLI 在启动新执行时读取本地文件，其中可填写 `worktree_path`、`project_id` 和 `argv`。直接构造请求时，`workdir` 使用同一检出的绝对路径，`worktree_acceptance` 只填写 `project_id` 和 `argv`。
 
 ```json
 {
@@ -354,74 +289,36 @@ only `project_id` and `argv` in `worktree_acceptance`.
 }
 ```
 
-The task creator owns this checkout. After a fresh Herdr Core turn, the executor
-runs the task's verifier against the committed checkout. Exit zero authorizes
-the executor to fast-forward local `main` to the verified commit and remove the
-clean, unused checkout. The Git source branch stays available. If verification,
-fast-forward, or cleanup cannot proceed, the task reports the reason and retains
-the checkout. Keep task files, run state, and the scheduler's directory outside
-the checkout. The option applies to new runs; existing-session reconcile and
-recovery remain inspectable through their original requests without this option.
+该检出由任务创建者负责。新的 Herdr Core 回合完成后，执行器在检出的已提交版本上运行验收命令。验收退出码为零时，执行器可将本地 `main` 快进到验收通过的提交，并移除干净、空闲的检出。来源分支仍可使用。验收、快进或清理受阻时，任务报告原因并保留检出。任务文件、运行状态和调度器的工作目录放在检出之外。此选项适用于新执行。已有会话的结果收取和恢复可继续使用原请求查看，无需加上此选项。
 
-Use `agents launch status --state-directory <path>` for read-only inspection.
-`agents launch runtime state-store` returns the shared Python storage module path.
-Never clear state or repeat an uncertain execution to compensate for an old CLI;
-update the matching app/CLI instead. Legacy full scripts change only on explicit
-task updates, which retain IDs, schedules, local bindings and business records.
+使用 `agents launch status --state-directory <path>` 只读查看状态。`agents launch runtime state-store` 返回共享 Python 存储模块的路径。遇到旧 CLI 时升级配套应用和 CLI，保留原状态，并沿原执行核实结果。只有显式更新任务才会替换旧版完整脚本，更新时保留 ID、调度、本地绑定和业务记录。
 
-Creation, import and explicit restore prepare task dependencies and scheduling
-in the same operation. Use `pause` / `resume` to control the schedule; there are
-no separate `install` / `uninstall` commands. `remove` revokes scheduling and
-owned runtime resources, preserving files by default; `--delete-local-data` also
-removes an owned package after reference checks. Projects, external tools and
-shared resources remain protected. Import and restore create paused tasks and
-never execute the body or overwrite another instance. Old uninstalled tasks
-remain paused and prepare automatically when saved or run.
+创建、导入和显式恢复任务时会一并准备依赖和调度，无需另行调用 `install` 或 `uninstall`。通过 `pause` 和 `resume` 控制调度。`remove` 取消调度并释放任务拥有的运行资源，默认保留文件。使用 `--delete-local-data` 时，经引用检查后还可移除任务持有的任务包。项目、外部工具和共享资源受保护。导入和恢复会创建暂停的新任务，原实例保持原样，任务正文等实例运行时才会执行。旧版未安装的任务保持暂停，保存或运行时自动准备环境。
 
 ```bash
 "$SM" --json automations backups
 "$SM" --json automations restore '<backup-id>'
 ```
 
-`restore` previews a paused copy. `--apply` creates a local paused task and prepares its runtime. Git sync itself must not activate tasks or overwrite
-an existing local schedule. GUI users can inspect the same definitions via
-New automation → Use template → Git backups.
+`restore` 只预览处于暂停状态的副本。传入 `--apply` 后才创建新的本地暂停任务并准备运行环境。Git 同步保留现有任务的启用状态和调度。桌面用户可通过**新建自动化 → 使用模板 → Git 备份**查看相同定义。
 
-### Independent automation packages
+<a id="independent-automation-packages"></a>
 
-New automations own a task package with root `TASK.md`, prompts in `prompts/prompt.md`, JSON in `config/` (including `task.json` and optional `agent.json`), executable helpers in `scripts/`, optional `references/`, and private `.local/` state. The current package layout is required; old root manifests and Agent settings are removed before import. Use `automations import --path <json-or-directory> --preview` before import; importing creates a new paused instance and prepares its runtime. `export <id> --file <new-file>` and `migrate <legacy-id>` share the desktop core. Use pause/resume to control scheduling; removing local data requires `remove --delete-local-data`. Migration keeps the original ID and schedule. Never manipulate another task's environment or scheduler registration to repair this task.
+### 独立自动化任务包
 
-## Disk-cleanup starter
+新建自动化使用独立任务包，根目录包含 `TASK.md`，提示词位于 `prompts/prompt.md`，JSON 位于 `config/`（包含 `task.json` 和可选的 `agent.json`），可执行脚本位于 `scripts/`，可选补充资料位于 `references/`，私有状态位于 `.local/`。导入使用当前目录布局，导入前先移除旧式根清单和 Agent 设置。先用 `automations import --path <json-or-directory> --preview` 预检。正式导入会创建新的暂停实例并准备运行环境。`export <id> --file <new-file>` 和 `migrate <legacy-id>` 复用桌面应用的核心逻辑。通过暂停和恢复控制调度，使用 `remove --delete-local-data` 移除本地数据。迁移保留原 ID 和调度。只通过当前任务的环境和调度注册修复当前实例。
 
-The `disk-cleanup` starter (daily 03:00) is a multi-file Python bundle. Its
-`cleanup-config.json` is the configuration authority; distribute and preserve
-all declared modules/config/readme in `files`, never only the entry point.
-Default cleanup retains 7 days of downloads, Agent caches/logs and browser
-caches; workspace logs retain 30 days. Browser caches require exited Chrome/Edge.
-Native uv offline pruning and Homebrew cleanup (no auto-update/force) are enabled.
-Project paths must be explicitly configured: `agent_hub_projects` reuses the
-trusted project's existing helper to keep newest builds per target/profile/feature;
-`rust_targets` only clears expired incremental cache, preserving deps/binaries.
-Do not scan all projects/home. Active compilers cause build cleanup to skip.
+<a id="disk-cleanup-starter"></a>
 
-Run `python3 ./scripts/disk-cleanup.py --dry-run` first. Preview never deletes
-or notifies, and skips uv because uv has no side-effect-free preview.
-CLI supports `--config`, `--workspace-only`, `--no-tools`, `--agent-cache-days`,
-`--download-cache-days`, `--rust-target`, `--agent-hub-project`, `--notify` and
-`--skip-notify`; browser/uv/brew/updater have corresponding `--skip-*` switches.
-Actual runs default to requesting desktop notifications; failures to notify do
-not fail cleanup. Logs and per-item summaries are Chinese, external tools may
-print English. Distinguish file deletion counts from measured free-space change.
+## 磁盘清理模板
 
-Preserve conversations, databases, settings, credentials, skills, Downloads,
-installed runtimes and pinned Playwright versions. macOS updater cleanup requires
-matching bundle IDs, an installed version at least as new as the cached package,
-and expiration. Preserve pending/new/unknown updates. Paths stay inside home;
-links/junctions and lock files are retained. Ordinary caches retain hardlinks;
-explicit Rust incremental roots may unlink expired hardlinks without removing
-other locations, and measured reclaimed space remains separate from file sizes. Custom Agent homes are
-supported. Upgrade existing tasks by adding the entire bundle to their `files`,
-retain customized configuration, then edit with the current revision.
+`disk-cleanup` 模板默认每日 03:00 运行，使用多文件 Python 任务包。以 `cleanup-config.json` 为配置依据，分发时在 `files` 中声明并保留全部模块、配置和说明文件。默认保留最近 7 天的下载、Agent 缓存和日志、浏览器缓存，工作区日志保留 30 天。Chrome 和 Edge 退出后才可清理浏览器缓存。默认启用 uv 原生离线清理和 Homebrew 清理，Homebrew 不自动更新或强制执行。
+
+显式配置项目路径。`agent_hub_projects` 复用受信任项目已有的辅助工具，按目标、构建配置和特性组合保留最新构建。`rust_targets` 只清理过期的增量缓存，保留依赖和二进制文件。扫描范围限显式配置的项目，编译器正在运行时跳过构建清理。
+
+先执行 `python3 ./scripts/disk-cleanup.py --dry-run`。预览只报告，不删除或通知。uv 没有无副作用的预览，因此预览时跳过 uv。CLI 支持 `--config`、`--workspace-only`、`--no-tools`、`--agent-cache-days`、`--download-cache-days`、`--rust-target`、`--agent-hub-project`、`--notify` 和 `--skip-notify`。浏览器、uv、Homebrew 和更新程序分别有对应的 `--skip-*` 开关。实际运行默认请求桌面通知，通知失败不影响清理结果。日志和逐项摘要使用中文，外部工具可能输出英文。分别报告删除的文件数量和实际测量的可用空间变化。
+
+保留会话、数据库、设置、凭据、技能、下载文件、已安装的运行时和固定版本的 Playwright。清理 macOS 更新缓存需满足以下条件：应用包 ID 匹配，已安装版本不早于缓存包版本，缓存已过期。保留待处理、新版和状态不明的更新。路径限用户主目录内，保留符号链接、目录联接和锁文件。常规缓存保留硬链接。显式指定的 Rust 增量缓存根目录允许移除已过期的硬链接，其他位置保留。实际回收空间与文件大小分别统计。支持自定义 Agent 主目录。升级现有任务时，将完整任务包加入 `files`，保留自定义配置，并使用当前修订号编辑。
 
 ### 关闭任务面板后的恢复
 

@@ -1,7 +1,7 @@
 ---
 name: agent-hub-cli
 metadata:
-  version: "1.25.0"
+  version: "1.25.1"
 description: 通过 agent-hub-cli 创建和管理本地定时任务，包括脚本、调度、提示词方案、持久状态、执行限制和运行记录。也可管理和运行桌面快捷指令，管理共享技能库、技能部署和技能组，在桌面应用中打开本地文件或将目录添加为项目，以及操作预览浏览器和 Hosts 方案。适用于维护 AgentHub 自动化或在多个编码 Agent 之间管理受管技能。
 ---
 
@@ -81,7 +81,7 @@ description: 通过 agent-hub-cli 创建和管理本地定时任务，包括脚�
 
 ## 自动化任务与手动触发
 
-可创建定时任务，修改调度、提示词和脚本，启用或暂停定期运行，以及查看运行记录和日志。创建或修改自动化前，先阅读[任务创建与运行规范](references/automations.md)。其中涵盖 CLI 草稿、调度、语义化版本、提示词方案、持久化去重、执行锁、精简 Agent 上下文、重试限制、超时和手动恢复。任务重复执行或 Agent 的运行结果不明确时，也查阅该规范。
+创建、修改或排查自动化前，先读[任务创建与运行规范](references/automations.md)。写 Agent 提示词时，先用一句话说清本轮任务，再按需列出短指令。已有业务 Skill 直接引用，避免重复流程。保存前按[提示词写法](references/automations.md#agent-prompt)精简。
 
 确定已安装的 CLI 路径，查看 `automations --help`，使用 `create --file`、`create --template` 或按修订号调用 `edit`。市场模板按只读处理。读回实例 ID、调度、版本和启用状态。创建成功或返回 `state=requested` 时，仍需核对实际执行结果。现有调度、启用和状态设置按用户要求调整。
 

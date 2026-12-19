@@ -2,11 +2,24 @@
 
 使用技能入口定位的 CLI，先查看 `shortcuts --help`。
 
+<a id="shortcut-prompt"></a>
+
+## 提示词写法
+
+新建、改写或批量配置快捷指令时，用一句短指令写清动作和对象。必要时再补充范围和限制。要求反馈时，用常用动词说清要返回哪些结果。
+
+已有规则或 Skill 直接引用。保存前删掉寒暄、无关背景和重复步骤，保留用户明确要求的约束。只改按钮或运行方式时，保留原提示词。
+
+- **提交 push**　按仓库规范验证、提交并推送本次改动，禁止强推。告诉我提交号、推送结果和 CI 状态。
+- **审查改动**　检查当前差异，只列出需要修复的问题和位置。
+
+## 管理快捷指令
+
 ```bash
 "$SM" --json shortcuts list
 "$SM" --json shortcuts show build-check
 "$SM" --json shortcuts add --id build-check --name "Build check" --command "npm run build"
-"$SM" --json shortcuts add --id review --name "Review changes" --agent codex --prompt "Review the current diff and report actionable issues."
+"$SM" --json shortcuts add --id review --name "Review changes" --agent codex --prompt "Review the diff. List actionable issues with locations."
 "$SM" --json shortcuts update review --prompt-file ./review-prompt.txt
 "$SM" --json shortcuts update review --new-tab true
 "$SM" --json shortcuts update review --fresh-context true
@@ -15,7 +28,7 @@
 "$SM" --json shortcuts delete build-check
 ```
 
-使用 ID 或唯一且完全匹配的名称。要将用户工具栏中的快捷指令限制在某个项目，设置 `--project <project ID or name>`。用 `update --global` 恢复全局范围，用 `list --project` 查看项目中实际生效的指令。名称宜简短，具体任务写在命令或提示词中。`--command-file -` 和 `--prompt-file -` 可从标准输入读取多行内容。Agent 快捷指令可用 `--scheme` 固定启动方案，或用 `--default-scheme` 跟随该 Agent 的默认方案。`--visible false` 隐藏按钮并保留定义。
+使用 ID 或唯一且完全匹配的名称。要将用户工具栏中的快捷指令限制在某个项目，设置 `--project <project ID or name>`。用 `update --global` 恢复全局范围，用 `list --project` 查看项目中实际生效的指令。按钮名称宜简短。`--command-file -` 和 `--prompt-file -` 可从标准输入读取多行内容。Agent 快捷指令可用 `--scheme` 固定启动方案，或用 `--default-scheme` 跟随该 Agent 的默认方案。`--visible false` 隐藏按钮并保留定义。
 
 ```bash
 "$SM" --json shortcuts run review --project "<project>" --worktree "<checkout>"
@@ -40,7 +53,7 @@
 {
   "schema_version": 1,
   "overrides": {
-    "review": { "prompt": "Review public API compatibility." },
+    "review": { "prompt": "Flag breaking API changes." },
     "build-check": { "command": "cargo test", "new_tab": true }
   },
   "entries": [
@@ -48,6 +61,8 @@
   ]
 }
 ```
+
+只向当前 Agent 发送提示词时，在 `entries` 使用 `"action": "prompt"`，省略 `agent` 和启动选项。保存后用 `shortcuts show <id> --worktree "<checkout>"` 核对类型、提示词和可见性。
 
 每项覆盖使用已有快捷指令的稳定 ID。省略的字段继承原值，`null` 清空可选文本设置，`false` 覆盖已开启的布尔选项。
 

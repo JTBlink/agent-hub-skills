@@ -38,7 +38,7 @@
 
 - `name` 会去掉首尾空格，必须为 1–200 字节且不能含控制字符；`content` 必须为 1–65536 字节、非空且不含 NUL。它是命令或 Agent 提示词，不代表 `TASK.md`。
 - `workdir` 为空表示命令任务在任务包目录运行；非空时必须能解析为现有绝对目录。`~` 和 `~/...` 由 CLI 解析后保存为绝对路径。任务包的 `script_dir` 与项目 `workdir` 始终分开。
-- `provider: system` 只支持 `manual`、`interval`、`hourly`、`daily`；`custom.expression` 只给 Hermes 使用。`provider: hermes` 必须是循环日程，不能使用 `manual`。
+- `provider: system` 支持 `manual`、`interval`、`hourly`、`daily` 和 `daily_times`；`custom.expression` 只给 Hermes 使用。`provider: hermes` 必须是循环日程，不能使用 `manual` 或 `daily_times`。
 - `interval.minutes` 范围为 1–525600；`hourly.minute` 为 0–59；`daily.hour` 为 0–23、`daily.minute` 为 0–59。`custom.expression` 不能为空、最多 200 字节且不能含 NUL 或换行；它交给 Hermes 解释，不是跨平台 cron 保证。
 - `files` 中每个文件必须是非空 UTF-8、相对安全路径、扩展名为 `.py`、`.sh`、`.ps1`、`.json` 或 `.md`，不能重复或含 NUL；最多 64 个文件，命令与文件正文合计最多 1 MiB，单文件正文通常最多 64 KiB。`config/prompt-variants.json` 可使用更大的单文件预算，但仍受总大小和提示词变体自身限制。
 - 可移植导入包进一步只允许 `scripts/`、`config/`、`prompts/`、`references/` 下的文件，或根目录的 `TASK.md`、`README.md`、`prompt.md`；不能把 `config/task.json`、`config/catalog.json` 或隐藏/私有 `.local` 文件列入 `files`。声明的文件必须真实存在，导入只读取这些文件，不执行 setup hook 或任务正文。
@@ -81,6 +81,8 @@
 | 每小时第 30 分钟 | `{"kind":"hourly","minute":30}`                         |
 | 每天 07:00       | `{"kind":"daily","hour":7,"minute":0,"weekdays":false}` |
 | 工作日 09:00     | `{"kind":"daily","hour":9,"minute":0,"weekdays":true}`  |
+
+系统任务每天多个时间用 `{"kind":"daily_times","times":[{"hour":6,"minute":0},{"hour":11,"minute":15}],"weekdays":false}`。工作日将 `weekdays` 改为 `true`。时间使用本机时区，时分范围同 `daily`，允许 2–48 个不同时间，保存时按先后排序。仅一个时间沿用 `daily`。升级旧任务前用配套 CLI 对任务包运行 `automations import --preview --path <path>`，确认桌面端和 CLI 均支持新格式。旧版本不识别 `daily_times` 时保持原日程。每轮共用同一份脚本与状态，按时段去重时需在任务中标识场次。
 
 `custom.expression` 由原生 Hermes 场景使用，不把它当作任意平台通用 cron；需要时从匹配模板与当前校验确认。
 

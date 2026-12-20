@@ -230,6 +230,10 @@ python3 <skill-dir>/scripts/check_task_files.py <task-package-directory>
 
 ## Agent 标题与布局归属
 
+共享执行器在 Herdr Core 的 `agent-hub` 会话中创建自动化终端。要查看任务，在 Herdr 侧栏切换到该会话。手动工作空间沿用原会话。旧任务的检查点可能仍指向 `default`，跟进时先用 `agents launch status --state-directory <状态目录>` 核对 `session`、`core_id` 和终端身份。不同会话可能使用相同终端编号。任务配置的 `runner.session` 用于旧版 Herdr TUI。
+
+等待回合完成时，若查询终端或读取输出的 CLI 进程异常退出或超时，支持查询重试的执行器会在原等待期限内对本次查询最多重试两次。每次重试先核对 Core 和原终端，重读输出还需确认回合未变。重试只查询状态或输出，不会重发指令。旧版执行器可能直接退出。若控制器已退出，用 `automations logs <任务ID> --run <运行ID>` 核对原运行日志，再检查业务回执，确认是否需要恢复。
+
 所有会启动 Agent 的自动化，Tab 标题统一为 **`[auto] <自动化任务名称>`**。名称取本次 `automations show` 的 `definition.name`，保留用户命名；例如 `[auto] MR 代码审查`、`[auto] Agent 监督`。命令型任务不为了标题增加 Agent 或 Tab。标题超过当前 `runner.title` 长度限制时，只截断显示标题并保留前缀；任务原名和身份不变。
 
 - 通用入口使用 `config/agent.json` 的 `runner.title`。共享 `agents launch execute` 会将它用于创建 Herdr Tab；任务适配器和自定义业务池都读取同一字段，不各自硬编码 `MR agents`、`auto-supervisor` 等别名，不复制启动/布局执行器。

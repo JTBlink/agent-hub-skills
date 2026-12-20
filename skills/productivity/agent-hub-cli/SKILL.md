@@ -1,7 +1,7 @@
 ---
 name: agent-hub-cli
 metadata:
-  version: "1.26.0"
+  version: "1.27.0"
 description: 通过 agent-hub-cli 创建和管理本地定时任务，包括脚本、调度、提示词方案、持久状态、执行限制和运行记录。也可管理和运行桌面快捷指令，管理共享技能库、技能部署和技能组，在桌面应用中打开本地文件或将目录添加为项目，以及操作预览浏览器和 Hosts 方案。适用于维护 AgentHub 自动化、跨 Agent 管理受管技能，以及排查重启后 Herdr 终端会话丢失和恢复 Codex、Claude Code 历史对话。
 ---
 

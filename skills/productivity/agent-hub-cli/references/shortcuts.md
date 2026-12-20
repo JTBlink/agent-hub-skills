@@ -17,6 +17,8 @@
 
 ```bash
 "$SM" --json shortcuts list
+"$SM" --json shortcuts list --worktree . --scope project
+"$SM" --json shortcuts list --worktree . --scope global
 "$SM" --json shortcuts show build-check
 "$SM" --json shortcuts add --id build-check --name "Build check" --command "npm run build"
 "$SM" --json shortcuts add --id review --name "Review changes" --agent codex --prompt "Review the diff. List actionable issues with locations."
@@ -35,7 +37,12 @@
 "$SM" shortcuts run build-check --here
 ```
 
-在 `shortcuts list` 和 `shortcuts show` 中加入 `--project <project>` 或 `--worktree <checkout>` 可查看实际生效的定义。目标检出里有同名指令时，使用 ID。添加、更新、移动和删除会修改用户工具栏设置。
+查看当前生效的指令时，给 `shortcuts list` 或 `shortcuts show` 指定 `--project <project>` 或 `--worktree <checkout>`。不指定位置时只看工具栏已保存的定义。
+
+- `scope=project` 包括项目专用、限定当前项目和被工作树覆盖的指令。左栏只显示图标，悬停或聚焦可看名称。被覆盖项标记 `overridden=true`，不会在底栏重复出现。
+- `scope=global` 是底栏中的全局指令。用 `list --scope project` 或 `list --scope global` 分组筛选。两组都可能包含 `visible=false` 的隐藏项。判断显示位置请读 `scope`，原始 `project_id` 在覆盖全局指令时可能为空。
+
+目标检出里有同名指令时，使用 ID。添加、更新、移动和删除会修改用户工具栏设置。
 
 <a id="configure-a-worktree"></a>
 

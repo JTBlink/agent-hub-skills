@@ -1,8 +1,8 @@
 ---
 name: agent-hub-cli
 metadata:
-  version: "1.25.2"
-description: 通过 agent-hub-cli 创建和管理本地定时任务，包括脚本、调度、提示词方案、持久状态、执行限制和运行记录。也可管理和运行桌面快捷指令，管理共享技能库、技能部署和技能组，在桌面应用中打开本地文件或将目录添加为项目，以及操作预览浏览器和 Hosts 方案。适用于维护 AgentHub 自动化或在多个编码 Agent 之间管理受管技能。
+  version: "1.26.0"
+description: 通过 agent-hub-cli 创建和管理本地定时任务，包括脚本、调度、提示词方案、持久状态、执行限制和运行记录。也可管理和运行桌面快捷指令，管理共享技能库、技能部署和技能组，在桌面应用中打开本地文件或将目录添加为项目，以及操作预览浏览器和 Hosts 方案。适用于维护 AgentHub 自动化、跨 Agent 管理受管技能，以及排查重启后 Herdr 终端会话丢失和恢复 Codex、Claude Code 历史对话。
 ---
 
 ## 使用前检查
@@ -78,6 +78,10 @@ description: 通过 agent-hub-cli 创建和管理本地定时任务，包括脚�
 - **部署**由 `skills deploy/undeploy` 和 `skill-groups deploy/undeploy` 管理，决定 Agent 实际能访问哪些技能。
 
 为兼容 Git 备份，技能组在内部仍以 `scenario` 存储，CLI 和界面均显示为技能组。
+
+## 恢复终端会话
+
+重启后只剩 shell、标签页失联或需要批量找回对话时，先读[终端会话恢复规范](references/session-recovery.md)。先核对原终端与会话 ID，再去重、恢复并逐条验收。仅恢复对话时不要重放原任务。
 
 ## 自动化任务与手动触发
 

@@ -1,8 +1,8 @@
 ---
 name: agent-hub-cli
 metadata:
-  version: "1.33.0"
-description: 通过 agent-hub-cli 创建和管理本地定时任务，包括脚本、调度、提示词方案、持久状态、执行限制和运行记录。也可管理和运行桌面快捷指令，管理共享技能库、技能部署和技能组，在桌面应用中打开本地文件或将目录添加为项目，以及操作预览浏览器和 Hosts 方案。适用于维护 AgentHub 自动化、跨 Agent 管理受管技能，追查终端 Tab 和 Pane 创建来源，以及排查重启后 Herdr 终端会话丢失和恢复 Codex、Claude Code 历史对话。
+  version: "1.34.0"
+description: 通过 agent-hub-cli 创建和管理本地定时任务，包括脚本、调度、提示词方案、持久状态、执行限制和运行记录。也可管理个人远程机器、查看连接状态和资源，管理和运行桌面快捷指令，管理共享技能库、技能部署和技能组，在桌面应用中打开本地文件或将目录添加为项目，以及操作预览浏览器和 Hosts 方案。适用于维护 AgentHub 自动化、跨 Agent 管理受管技能，追查终端 Tab 和 Pane 创建来源，以及排查重启后 Herdr 终端会话丢失和恢复 Codex、Claude Code 历史对话。
 ---
 
 ## 使用前检查
@@ -80,6 +80,25 @@ description: 通过 agent-hub-cli 创建和管理本地定时任务，包括脚�
 - **部署**由 `skills deploy/undeploy` 和 `skill-groups deploy/undeploy` 管理，决定 Agent 实际能访问哪些技能。
 
 为兼容 Git 备份，技能组在内部仍以 `scenario` 存储，CLI 和界面均显示为技能组。
+
+## 个人远程机器
+
+使用 AgentHub 的 `machines` 入口管理个人机器。桌面、CLI 和自动化共用已配对的连接。先查版本支持和来源，再选择目标。示例中的 `MACHINE_ID` 取自列表的 `id`。普通查询不添加、重连或移除机器。
+
+```bash
+"$SM" machines --help
+"$SM" --json machines sources
+"$SM" --json machines list
+"$SM" --json machines list --online
+"$SM" --json machines ssh-hosts
+"$SM" --json machines show "$MACHINE_ID"
+"$SM" --json machines inspect "$MACHINE_ID"
+```
+
+- 默认使用 `default`。其他来源使用 `machines --source <来源标识> list`，后续命令沿用相同来源。先读取 `machines` 数组，使用来源和 ID 识别机器。名称和 ID 匹配多个目标时重新选择。SSH 别名仅用于挑选待添加的主机。
+- `connection` 表示在线、离线或未知，`state` 保留详细连接状态。在线不保证空闲、工具链可用或桌面已登录。支持多机器监控的版本可按需调用 `inspect`，在已连接的目标上运行固定只读探针，返回系统、架构、CPU 拓扑和资源采样。缺失值不能当成零。
+- 变更需有对应授权。同一远端会话已登记该目标或唯一等价的直连 SSH 别名时，添加操作复用现有登记，不执行安装或改名。用 `machines add <SSH别名> --name <名称>` 添加机器，`--session` 指定远端会话，只有用户授权安装或升级远端组件时才加 `--install`。用 `machines rename <机器> <新名称>`、`machines reconnect <机器>` 和 `machines remove <机器> --yes` 管理连接。移除只取消本机登记，远端进程可能继续运行。需要交互认证时通过桌面端处理。
+- 变更后核对返回的清单。结果不明时先重新查看，避免重复写入。该入口使用本机连接，不支持 `--skills-root`。如命令缺失，核对配套 CLI 的版本和编译功能。
 
 ## 排查终端 Tab 和 Pane 的创建来源
 

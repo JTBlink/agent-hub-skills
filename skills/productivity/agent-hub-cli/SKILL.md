@@ -1,8 +1,8 @@
 ---
 name: agent-hub-cli
 metadata:
-  version: "1.28.0"
-description: 通过 agent-hub-cli 创建和管理本地定时任务，包括脚本、调度、提示词方案、持久状态、执行限制和运行记录。也可管理和运行桌面快捷指令，管理共享技能库、技能部署和技能组，在桌面应用中打开本地文件或将目录添加为项目，以及操作预览浏览器和 Hosts 方案。适用于维护 AgentHub 自动化、跨 Agent 管理受管技能，以及排查重启后 Herdr 终端会话丢失和恢复 Codex、Claude Code 历史对话。
+  version: "1.31.0"
+description: 通过 agent-hub-cli 创建和管理本地定时任务，包括脚本、调度、提示词方案、持久状态、执行限制和运行记录。也可管理和运行桌面快捷指令，管理共享技能库、技能部署和技能组，在桌面应用中打开本地文件或将目录添加为项目，以及操作预览浏览器和 Hosts 方案。适用于维护 AgentHub 自动化、跨 Agent 管理受管技能，追查终端 Tab 和 Pane 创建来源，以及排查重启后 Herdr 终端会话丢失和恢复 Codex、Claude Code 历史对话。
 ---
 
 ## 使用前检查
@@ -78,6 +78,23 @@ description: 通过 agent-hub-cli 创建和管理本地定时任务，包括脚�
 - **部署**由 `skills deploy/undeploy` 和 `skill-groups deploy/undeploy` 管理，决定 Agent 实际能访问哪些技能。
 
 为兼容 Git 备份，技能组在内部仍以 `scenario` 存储，CLI 和界面均显示为技能组。
+
+## 排查终端 Tab 和 Pane 的创建来源
+
+当用户问“这个 Tab 谁开的”“为什么自动分屏”时，先查已有日志。不要为了复现直接新建终端或重跑快捷指令。
+
+```bash
+"$SM" terminal-trace --help
+"$SM" --json terminal-trace --limit 20
+# 在目标 HC 终端中执行，或将变量替换为要查的 ID
+"$SM" --json terminal-trace "${HC_TERMINAL_ID:?请指定目标终端 ID}"
+```
+
+按时间核对 `events` 的 `operation`、`result`、`source` 和 `explanation`。可用桌面 `tab`、`pane`、`session`、快捷指令 `shortcut`、共享布局 `hc_tab`、`hc_pane` 或终端身份 `terminal` 继续精确查询。按 `hc_tab` 找到布局后，用 `hc_pane` 追查启动记录。不同 HC 会话可能复用短 ID，须核对 `hc_session` 和时间。部分版本没有可用的 `terminal` 字段。
+
+- `create` 成功表示启动。菜单与工具栏分别记录为 `menu` / `tab_menu` 和 `toolbar`。`desktop_action` 表示桌面发起的 HC 新建或分屏操作。`external` 表示外部快捷指令请求，单凭它无法区分人工调用和脚本。`workspace` 是初始化，`restore` 是布局恢复，`split` 可用 `parent` 追查原窗格。
+- `publish` 表示写入共享布局，可能先于启动结果返回。`attach` 只表示挂接已有终端。失败时先核对同一终端是否已发布，再决定是否重试。
+- 日志仅覆盖支持此功能的桌面版本运行期间留存的事件。结果为空或只有挂接记录时，明确告知来源无法确定。旧 CLI 缺少该命令时，先核对桌面和 CLI 版本。
 
 ## 恢复终端会话
 

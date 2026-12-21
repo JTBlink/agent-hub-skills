@@ -1,7 +1,7 @@
 ---
 name: agent-hub-cli
 metadata:
-  version: "1.32.1"
+  version: "1.33.0"
 description: 通过 agent-hub-cli 创建和管理本地定时任务，包括脚本、调度、提示词方案、持久状态、执行限制和运行记录。也可管理和运行桌面快捷指令，管理共享技能库、技能部署和技能组，在桌面应用中打开本地文件或将目录添加为项目，以及操作预览浏览器和 Hosts 方案。适用于维护 AgentHub 自动化、跨 Agent 管理受管技能，追查终端 Tab 和 Pane 创建来源，以及排查重启后 Herdr 终端会话丢失和恢复 Codex、Claude Code 历史对话。
 ---
 
@@ -445,7 +445,7 @@ Agent 自动化通过 `config/agent.json` 的 `runner.title` 将标签页标题�
 
 ## 桌面快捷指令
 
-使用 `shortcuts` 管理[桌面快捷指令](references/shortcuts.md)。用 `shortcuts config show` 读取工作树配置，用 `shortcuts config apply` 批量修改。
+使用 `shortcuts` 管理[桌面快捷指令](references/shortcuts.md)。用 `shortcuts show <ID> --worktree .` 核对生效内容和继承来源。用 `shortcuts config show` 读取当前工作树自己的配置，用 `shortcuts config apply` 批量修改。
 
 新建、改写或批量配置快捷指令时，按[提示词写法](references/shortcuts.md#shortcut-prompt)精简并核对指令。
 

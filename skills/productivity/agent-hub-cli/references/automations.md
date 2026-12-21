@@ -232,7 +232,7 @@ python3 <skill-dir>/scripts/check_task_files.py <task-package-directory>
 
 ## Agent 标题与布局归属
 
-共享执行器在 Herdr Core 的 `agent-hub` 会话中创建自动化终端。要查看任务，在 Herdr 侧栏切换到该会话。手动工作空间沿用原会话。旧任务的检查点可能仍指向 `default`，跟进时先用 `agents launch status --state-directory <状态目录>` 核对 `session`、`core_id` 和终端身份。不同会话可能使用相同终端编号。任务配置的 `runner.session` 用于旧版 Herdr TUI。
+共享执行器在 Herdr Core 的 `agent-hub` 会话中创建自动化终端。手动工作空间沿用原会话。旧任务的检查点可能仍指向 `default`，跟进时先用 `agents launch status --state-directory <状态目录>` 核对 `session`、`core_id` 和终端身份。按检查点在左侧切换到对应会话，再[核对会话与终端标签](session-recovery.md#核对会话与终端标签)。不同会话可能使用相同终端编号。任务配置的 `runner.session` 用于旧版 Herdr TUI。
 
 等待回合完成时，若查询终端或读取输出的 CLI 进程异常退出或超时，支持查询重试的执行器会在原等待期限内对本次查询最多重试两次。每次重试先核对 Core 和原终端，重读输出还需确认回合未变。重试只查询状态或输出，不会重发指令。旧版执行器可能直接退出。若控制器已退出，用 `automations logs <任务ID> --run <运行ID>` 核对原运行日志，再检查业务回执，确认是否需要恢复。
 

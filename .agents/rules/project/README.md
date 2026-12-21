@@ -10,6 +10,12 @@
 
 各目录的发布内容与入口见 [Skills 说明](../../../skills/README.md)和[自动化任务说明](../../../automations/README.md)。提交、拉取请求和主线收尾见 [Git 工作流](git-workflow.md)。
 
+## 规范与技能内容
+
+跨项目通用规则放在 [`.agents/rules/`](../README.md) 顶层，本仓库的维护和验收要求放在 `.agents/rules/project/`。从根 `AGENTS.md` 和本索引按场景引用。面向使用者的操作入口写入 `SKILL.md`，详细步骤放入随技能分发的 `references/`，确保单独安装技能后也能使用。业务规则由目标项目或对应任务维护。
+
+维护 `agent-hub-cli` 的会话说明时，对照 [AgentHub 会话与终端标签验收要求](https://github.com/JTBlink/agent-hub/blob/main/.agents/rules/project/ui-guidelines.md#herdr-会话与终端标签)。在[终端会话说明](../../../skills/productivity/agent-hub-cli/references/session-recovery.md)区分切换查看和恢复对话，在[自动化说明](../../../skills/productivity/agent-hub-cli/references/automations.md#agent-标题与布局归属)说明任务归属和检查点。
+
 ## 本地开发与测试
 
 本仓库无需构建。仓库内的验证入口为本地 CLI、Python 单元测试和 Shell 语法检查。

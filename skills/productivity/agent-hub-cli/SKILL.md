@@ -1,8 +1,8 @@
 ---
 name: agent-hub-cli
 metadata:
-  version: "1.34.0"
-description: 通过 agent-hub-cli 创建和管理本地定时任务，包括脚本、调度、提示词方案、持久状态、执行限制和运行记录。也可管理个人远程机器、查看连接状态和资源，管理和运行桌面快捷指令，管理共享技能库、技能部署和技能组，在桌面应用中打开本地文件或将目录添加为项目，以及操作预览浏览器和 Hosts 方案。适用于维护 AgentHub 自动化、跨 Agent 管理受管技能，追查终端 Tab 和 Pane 创建来源，以及排查重启后 Herdr 终端会话丢失和恢复 Codex、Claude Code 历史对话。
+  version: "1.35.0"
+description: 通过 agent-hub-cli 创建和管理本地定时任务，包括脚本、调度、提示词方案、持久状态、执行限制和运行记录。也可管理个人远程机器、诊断连接、查询资源和告警，在 macOS、Linux 和 Windows 机器上执行命令、运行跨平台构建和回读终端，管理和运行桌面快捷指令，管理共享技能库、技能部署和技能组，在桌面应用中打开本地文件或将目录添加为项目，以及操作预览浏览器和 Hosts 方案。适用于维护 AgentHub 自动化、跨 Agent 管理受管技能，追查终端 Tab 和 Pane 创建来源，以及排查重启后 Herdr 终端会话丢失和恢复 Codex、Claude Code 历史对话。
 ---
 
 ## 使用前检查
@@ -34,7 +34,7 @@ description: 通过 agent-hub-cli 创建和管理本地定时任务，包括脚�
 
    如果带版本标记的 CLI 提示数据库结构版本过新，请用户打开当前的桌面应用，让它重新发布配套 CLI，然后再试一次。若仍报错，需要升级桌面应用。此时使用 `PATH` 上的旧 CLI 无法解决兼容问题。
 
-2. **需要解析输出时始终传入 `--json`。** 人可读格式用于展示。错误会以非零退出码结束，并在标准错误中返回 `ok=false`、稳定的 `code` 和 `message`。
+2. **需要解析输出时始终传入 `--json`。** 人可读格式用于展示。`machines exec` 的远端程序退出码单独处理，见[远程开发](references/remote-development.md)。CLI 自身错误会以非零退出码结束，并在标准错误中返回 `ok=false`、稳定的 `code` 和 `message`。
 
 ```bash
 "$SM" --json skills list
@@ -83,6 +83,8 @@ description: 通过 agent-hub-cli 创建和管理本地定时任务，包括脚�
 
 ## 个人远程机器
 
+Codex 需要跨平台编译、测试、排查远端进程或跟进长任务时，先读[远程开发](references/remote-development.md)。按「来源、机器 ID、远端目录、目标提交」核验工作位置。短命令用 `exec`，长任务用 `run` 并保存地址供 `read` 回读。
+
 使用 AgentHub 的 `machines` 入口管理个人机器。桌面、CLI 和自动化共用已配对的连接。先查版本支持和来源，再选择目标。示例中的 `MACHINE_ID` 取自列表的 `id`。普通查询不添加、重连或移除机器。
 
 ```bash
@@ -92,6 +94,7 @@ description: 通过 agent-hub-cli 创建和管理本地定时任务，包括脚�
 "$SM" --json machines list --online
 "$SM" --json machines ssh-hosts
 "$SM" --json machines show "$MACHINE_ID"
+"$SM" --json machines doctor "$MACHINE_ID"
 "$SM" --json machines inspect "$MACHINE_ID"
 ```
 

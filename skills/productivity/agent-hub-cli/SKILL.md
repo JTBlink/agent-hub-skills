@@ -1,7 +1,7 @@
 ---
 name: agent-hub-cli
 metadata:
-  version: "1.31.0"
+  version: "1.32.0"
 description: 通过 agent-hub-cli 创建和管理本地定时任务，包括脚本、调度、提示词方案、持久状态、执行限制和运行记录。也可管理和运行桌面快捷指令，管理共享技能库、技能部署和技能组，在桌面应用中打开本地文件或将目录添加为项目，以及操作预览浏览器和 Hosts 方案。适用于维护 AgentHub 自动化、跨 Agent 管理受管技能，追查终端 Tab 和 Pane 创建来源，以及排查重启后 Herdr 终端会话丢失和恢复 Codex、Claude Code 历史对话。
 ---
 
@@ -92,9 +92,11 @@ description: 通过 agent-hub-cli 创建和管理本地定时任务，包括脚�
 
 按时间核对 `events` 的 `operation`、`result`、`source` 和 `explanation`。可用桌面 `tab`、`pane`、`session`、快捷指令 `shortcut`、共享布局 `hc_tab`、`hc_pane` 或终端身份 `terminal` 继续精确查询。按 `hc_tab` 找到布局后，用 `hc_pane` 追查启动记录。不同 HC 会话可能复用短 ID，须核对 `hc_session` 和时间。部分版本没有可用的 `terminal` 字段。
 
+- 对桌面终端创建请求，`request` 事件表示收到请求，`spawn` 表示 HC 已启动进程。用 `"$SM" --json terminal-trace <请求ID>` 查询同一 `request` 字段的事件。`pid` 是桌面进程号。只有 `spawn` 时还不能确认布局发布或桌面挂接成功。
+- 若日志缺失，可在目标终端运行 `hc get "$HC_TERMINAL_ID"`，只核对 `labels` 中的 `agenthub.launch.source`、`agenthub.launch.request` 和 `agenthub.launch.pid`。不要转发整份输出，启动参数可能含敏感内容。旧终端可能没有这些标签。
 - `create` 成功表示启动。菜单与工具栏分别记录为 `menu` / `tab_menu` 和 `toolbar`。`desktop_action` 表示桌面发起的 HC 新建或分屏操作。`external` 表示外部快捷指令请求，单凭它无法区分人工调用和脚本。`workspace` 是初始化，`restore` 是布局恢复，`split` 可用 `parent` 追查原窗格。
 - `publish` 表示写入共享布局，可能先于启动结果返回。`attach` 只表示挂接已有终端。失败时先核对同一终端是否已发布，再决定是否重试。
-- 日志仅覆盖支持此功能的桌面版本运行期间留存的事件。结果为空或只有挂接记录时，明确告知来源无法确定。旧 CLI 缺少该命令时，先核对桌面和 CLI 版本。
+- 日志仅覆盖支持此功能的桌面版本运行期间留存的事件。结果为空或只有挂接记录且缺少来源标签时，明确告知来源无法确定。旧 CLI 缺少该命令时，先核对桌面和 CLI 版本。
 
 ## 恢复终端会话
 

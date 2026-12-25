@@ -17,19 +17,20 @@ codex plugin add agent-hub-skills@agent-hub-skills
 
 ```bash
 # 通过 agent-hub-cli
-agent-hub-cli skills install https://github.com/JTBlink/agent-hub-skills/tree/main/skills/productivity/agent-hub-cli
+agent-hub-cli skills install https://github.com/JTBlink/agent-hub-skills/tree/main/skills/engineering/code-review
 
 # 通过 Claude Code 插件安装
 claude plugin marketplace add JTBlink/agent-hub-skills
 claude plugin install agent-hub-skills@agent-hub-skills
 ```
 
+`agent-hub-cli` Skill 随 AgentHub 应用发布，在桌面的管理 Skill 卡片安装。未安装桌面应用时，运行 `npx skills add https://github.com/JTBlink/agent-hub/tree/main/products/skills/cli`。
+
 ## 技能目录
 
 | 分类 | 可用技能 |
 | --- | --- |
 | [工程开发](engineering/) | `code-review`、`setup-agent-hub` |
-| [效率工具](productivity/) | `agent-hub-cli` |
 | [测试阶段](in-progress/) | 暂无测试中的技能 |
 
 ## 目录约定
